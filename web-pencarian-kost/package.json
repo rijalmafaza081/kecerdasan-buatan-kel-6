@@ -1,0 +1,11 @@
+{
+  "name": "kostkampus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website KostKampus kelompok 6 dengan integrasi Midtrans Snap",
+  "scripts": {
+    "dev": "npx serve .",
+    "check": "node --check api/config.js && node --check api/create-transaction.js && node --check api/status.js && node --check api/webhook.js && node --check script.js"
+  }
+}

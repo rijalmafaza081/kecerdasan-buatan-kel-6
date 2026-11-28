@@ -70,6 +70,99 @@ const PAYMENT_METHODS = [
 
 let toastTimer;
 
+/* ---------- Gateway: Midtrans Snap sungguhan, dengan fallback simulasi ---------- */
+const gateway = { enabled: false, mode: "simulation", environment: "sandbox", clientKey: "", checked: false };
+let snapPromise = null;
+let statusTimer = null;
+
+function updateGatewayBadge() {
+  const badge = el("gatewayStatus");
+  if (!badge) return;
+  if (gateway.enabled) {
+    badge.textContent = `● Midtrans ${gateway.environment} aktif — pembayaran diproses oleh Midtrans`;
+    badge.classList.add("gateway-live");
+  } else {
+    badge.textContent = "ⓘ Mode simulasi — tidak ada transaksi uang nyata.";
+    badge.classList.remove("gateway-live");
+  }
+}
+
+function loadSnap() {
+  if (window.snap) return Promise.resolve(window.snap);
+  if (snapPromise) return snapPromise;
+  snapPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = gateway.environment === "production"
+      ? "https://app.midtrans.com/snap/snap.js"
+      : "https://app.sandbox.midtrans.com/snap/snap.js";
+    script.setAttribute("data-client-key", gateway.clientKey);
+    script.onload = () => window.snap ? resolve(window.snap) : reject(new Error("Snap gagal dimuat"));
+    script.onerror = () => reject(new Error("Gagal memuat script Midtrans Snap"));
+    document.head.appendChild(script);
+  });
+  return snapPromise;
+}
+
+async function initGateway() {
+  // Preview statis (file://, oc-preview://, htmlpreview) tidak punya API, jadi pakai simulasi.
+  if (!/^https?:$/.test(location.protocol) || location.hostname.endsWith("htmlpreview.github.io")) {
+    gateway.checked = true;
+    updateGatewayBadge();
+    return;
+  }
+  try {
+    const response = await fetch("api/config", { cache: "no-store" });
+    if (!response.ok) throw new Error("config tidak tersedia");
+    const config = await response.json();
+    gateway.enabled = Boolean(config.enabled);
+    gateway.mode = config.mode || (gateway.enabled ? "midtrans" : "simulation");
+    gateway.environment = config.environment || "sandbox";
+    gateway.clientKey = config.clientKey || "";
+    if (gateway.enabled && gateway.clientKey) await loadSnap();
+  } catch {
+    gateway.enabled = false;
+    gateway.mode = "simulation";
+  }
+  gateway.checked = true;
+  updateGatewayBadge();
+}
+
+async function fetchGatewayStatus(orderId) {
+  const response = await fetch(`api/status?orderId=${encodeURIComponent(orderId)}`, { cache: "no-store" });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Gagal mengecek status");
+  return data;
+}
+
+function applyGatewayResult(result, status) {
+  if (!currentCheckout) return;
+  stopTimer();
+  stopStatusPolling();
+  currentCheckout.gatewayResult = result;
+  updateOrderStatus(status);
+  currentCheckout.step = 3;
+  renderCheckout();
+  toast(status === "paid" ? "Pembayaran Midtrans berhasil ✓" : "Pembayaran Midtrans masih menunggu");
+}
+
+function startStatusPolling() {
+  stopStatusPolling();
+  statusTimer = setInterval(async () => {
+    const orderId = currentCheckout?.orderId;
+    if (!orderId || currentCheckout?.mode !== "real") return stopStatusPolling();
+    try {
+      const status = await fetchGatewayStatus(orderId);
+      if (status.status === "paid" || status.status === "expired") {
+        applyGatewayResult(status, status.status);
+      }
+    } catch { /* abaikan gagal sementara */ }
+  }, 15000);
+}
+
+function stopStatusPolling() {
+  if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+}
+
 function allKos() { return [...kosList, ...customKos]; }
 
 function escapeHtml(text) {
@@ -238,10 +331,10 @@ function checkoutSteps(active) {
   }).join("")}</div>`;
 }
 
-function createPendingOrder() {
+function createPendingOrder(orderId = null) {
   if (!currentCheckout || currentCheckout.orderId) return;
   const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const id = `KK-${stamp}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const id = orderId || `KK-${stamp}-${Math.floor(1000 + Math.random() * 9000)}`;
   currentCheckout.orderId = id;
   orders.unshift({
     id,
@@ -253,6 +346,7 @@ function createPendingOrder() {
     method: currentCheckout.method,
     customer: { ...currentCheckout.customer },
     va: currentCheckout.va,
+    mode: currentCheckout.mode,
     status: "pending",
     createdAt: new Date().toISOString()
   });
@@ -273,17 +367,21 @@ function updateOrderStatus(status) {
 
 function openCheckout(item, existingOrder = null) {
   stopTimer();
+  stopStatusPolling();
+  const mode = existingOrder?.mode || (gateway.enabled ? "real" : "simulation");
   currentCheckout = {
     item,
+    mode,
     step: existingOrder ? 2 : 1,
     method: existingOrder?.method || null,
     customer: existingOrder?.customer ? { ...existingOrder.customer } : { name: "", email: "", phone: "" },
     va: existingOrder?.va || generateVA(),
     endTime: Date.now() + 15 * 60 * 1000,
     orderId: existingOrder?.id || null,
-    status: existingOrder?.status || "pending"
+    status: existingOrder?.status || "pending",
+    gatewayResult: null
   };
-  if (existingOrder) createPendingOrder();
+  if (existingOrder) createPendingOrder(existingOrder.id);
   checkoutDialog.showModal();
   renderCheckout();
 }
@@ -304,6 +402,76 @@ function paymentInstruction(c) {
   }
   return `<div class="card-pay-grid"><label class="wide">Nomor kartu<input id="cardNumber" inputmode="numeric" placeholder="0000 0000 0000 0000" /></label><label>Berlaku s/d<input placeholder="MM/YY" /></label><label>CVV<input inputmode="numeric" placeholder="123" /></label></div>
     <ol><li>Isi data kartu Anda (contoh saja, jangan pakai data asli)</li><li>Klik tombol simulasi untuk menyelesaikan pembayaran</li></ol>`;
+}
+
+async function startRealCheckout() {
+  const submit = checkoutContent.querySelector('#checkoutForm [type="submit"]');
+  if (submit) { submit.disabled = true; submit.textContent = "Menyiapkan pembayaran…"; }
+
+  try {
+    const response = await fetch("api/create-transaction", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        item: currentCheckout.item,
+        customer: currentCheckout.customer,
+        method: currentCheckout.method
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Gagal membuat transaksi Midtrans");
+
+    createPendingOrder(data.orderId);
+    currentCheckout.snapToken = data.token;
+    currentCheckout.step = 2;
+    renderCheckout();
+
+    const snap = await loadSnap();
+    snap.pay(data.token, {
+      onSuccess: (result) => applyGatewayResult(result, "paid"),
+      onPending: (result) => applyGatewayResult(result, "pending"),
+      onError: (result) => {
+        currentCheckout.gatewayResult = result;
+        toast("Pembayaran Midtrans gagal, silakan coba lagi");
+      },
+      onClose: () => toast("Jendela pembayaran ditutup — cek status jika sudah bayar")
+    });
+  } catch (error) {
+    if (submit && submit.isConnected) { submit.disabled = false; submit.textContent = "Lanjut bayar →"; }
+    toast(error.message || "Gagal memulai pembayaran");
+  }
+}
+
+async function checkPaymentStatus() {
+  const c = currentCheckout;
+  if (!c?.orderId) return;
+  try {
+    const data = await fetchGatewayStatus(c.orderId);
+    c.gatewayResult = data;
+    updateOrderStatus(data.status);
+    if (data.status === "paid" || data.status === "expired") {
+      stopStatusPolling();
+      c.step = 3;
+      renderCheckout();
+      toast(data.status === "paid" ? "Pembayaran dikonfirmasi lunas ✓" : "Transaksi kedaluwarsa");
+    } else {
+      toast("Pembayaran masih menunggu konfirmasi");
+      if (ordersDialog.open) renderOrders();
+    }
+  } catch (error) {
+    toast(error.message || "Gagal mengecek status");
+  }
+}
+
+function reopenPayment() {
+  const token = currentCheckout?.snapToken;
+  if (!token) { toast("Token pembayaran tidak tersedia, silakan buat pesanan baru"); return; }
+  loadSnap().then((snap) => snap.pay(token, {
+    onSuccess: (result) => applyGatewayResult(result, "paid"),
+    onPending: (result) => applyGatewayResult(result, "pending"),
+    onError: () => toast("Pembayaran Midtrans gagal, silakan coba lagi"),
+    onClose: () => toast("Jendela pembayaran ditutup")
+  })).catch((error) => toast(error.message));
 }
 
 function renderCheckout() {
@@ -333,39 +501,71 @@ function renderCheckout() {
         </div>
       </form>`;
   } else if (c.step === 2) {
-    body = `<div class="pay-instruction">
-        <h4>${method ? method.name : "Metode pembayaran"}</h4>
-        <div class="summary-row"><span>Total tagihan</span><strong>${rupiah.format(total)}</strong></div>
-        ${paymentInstruction(c)}
-        <div class="timer">⏱ Selesaikan dalam <b id="payTimer">15:00</b></div>
-      </div>
-      <div class="checkout-actions">
-        <button class="btn btn-ghost" type="button" data-back>← Kembali</button>
-        <button class="btn btn-primary" type="button" data-confirm>Simulasikan pembayaran ✓</button>
-      </div>`;
+    if (c.mode === "real") {
+      body = `<div class="pay-instruction">
+          <h4>💳 Midtrans Checkout</h4>
+          <div class="summary-row"><span>Total tagihan</span><strong>${rupiah.format(total)}</strong></div>
+          <div class="summary-row"><span>ID pesanan</span><strong>${escapeHtml(c.orderId)}</strong></div>
+          <p class="muted">Jendela pembayaran Midtrans telah dibuka. Selesaikan pembayaran di sana, lalu status akan diperbarui otomatis.</p>
+          <div class="checkout-actions">
+            <button class="btn btn-ghost" type="button" data-back>← Kembali</button>
+            <button class="btn btn-outline" type="button" data-reopen>Buka lagi pembayaran</button>
+            <button class="btn btn-primary" type="button" data-check>Cek status</button>
+          </div>
+        </div>`;
+    } else {
+      body = `<div class="pay-instruction">
+          <h4>${method ? method.name : "Metode pembayaran"}</h4>
+          <div class="summary-row"><span>Total tagihan</span><strong>${rupiah.format(total)}</strong></div>
+          ${paymentInstruction(c)}
+          <div class="timer">⏱ Selesaikan dalam <b id="payTimer">15:00</b></div>
+        </div>
+        <div class="checkout-actions">
+          <button class="btn btn-ghost" type="button" data-back>← Kembali</button>
+          <button class="btn btn-primary" type="button" data-confirm>Simulasikan pembayaran ✓</button>
+        </div>`;
+    }
   } else {
     const success = c.status === "paid";
+    const pending = c.status === "pending";
+    const result = c.gatewayResult || {};
+    const title = success ? "Pembayaran berhasil!" : pending ? "Pembayaran menunggu konfirmasi" : "Waktu pembayaran habis";
+    const description = success
+      ? "Pesanan kos Anda tersimpan di riwayat pesanan."
+      : pending
+        ? "Status akan berubah otomatis setelah Midtrans mengonfirmasi pembayaran."
+        : "Silakan buat pesanan lagi untuk melanjutkan.";
     body = `<div class="success-box">
-        <div class="success-icon">${success ? "✓" : "⏱"}</div>
-        <h3>${success ? "Pembayaran berhasil!" : "Waktu pembayaran habis"}</h3>
-        <p>${success ? "Pesanan kos Anda tersimpan di riwayat pesanan." : "Silakan buat pesanan lagi untuk melanjutkan."}</p>
+        <div class="success-icon">${success ? "✓" : pending ? "⏳" : "⏱"}</div>
+        <h3>${title}</h3>
+        <p>${description}</p>
         <div class="receipt">
           <div class="receipt-row"><span>ID Pesanan</span><strong>${escapeHtml(c.orderId || "-")}</strong></div>
           <div class="receipt-row"><span>Kos</span><strong>${escapeHtml(c.item.name)}</strong></div>
           <div class="receipt-row"><span>Metode</span><strong>${escapeHtml(method?.name || "-")}</strong></div>
           <div class="receipt-row"><span>Total</span><strong>${rupiah.format(total)}</strong></div>
-          <div class="receipt-row"><span>Status</span><strong>${success ? "Lunas" : "Kedaluwarsa"}</strong></div>
+          ${result.transaction_id ? `<div class="receipt-row"><span>ID transaksi</span><strong>${escapeHtml(result.transaction_id)}</strong></div>` : ""}
+          ${result.payment_type ? `<div class="receipt-row"><span>Pembayaran</span><strong>${escapeHtml(result.payment_type)}</strong></div>` : ""}
+          <div class="receipt-row"><span>Status</span><strong>${success ? "Lunas" : pending ? "Menunggu" : "Kedaluwarsa"}</strong></div>
         </div>
         <div class="checkout-actions">
+          ${c.mode === "real" ? '<button class="btn btn-outline" type="button" data-check>Cek status</button>' : ""}
           <button class="btn btn-outline" type="button" data-orders>Lihat pesanan</button>
           <button class="btn btn-primary" type="button" data-done>Selesai</button>
         </div>
       </div>`;
   }
 
-  checkoutContent.innerHTML = `<h3 id="checkoutTitle">Booking &amp; pembayaran</h3>${checkoutSteps(c.step)}<p class="checkout-note">ⓘ Simulasi untuk keperluan tugas — tidak ada transaksi uang nyata. Jangan gunakan data kartu asli.</p>${body}`;
+  const note = c.mode === "real"
+    ? `ⓘ Transaksi diproses Midtrans (${gateway.environment}). Jangan masukkan data kartu di website ini — kartu diisi di halaman aman Midtrans.`
+    : "ⓘ Simulasi untuk keperluan tugas — tidak ada transaksi uang nyata. Jangan gunakan data kartu asli.";
+  checkoutContent.innerHTML = `<h3 id="checkoutTitle">Booking &amp; pembayaran</h3>${checkoutSteps(c.step)}<p class="checkout-note">${note}</p>${body}`;
 
-  if (c.step === 2) {
+  if (c.step === 2 && c.mode === "real") {
+    startStatusPolling();
+  }
+
+  if (c.step === 2 && c.mode === "simulation") {
     stopTimer();
     const tick = () => {
       const remain = Math.max(0, c.endTime - Date.now());
@@ -400,14 +600,17 @@ function copyText(text) {
 }
 
 function renderOrders() {
-  ordersContent.innerHTML = `<h3 id="ordersTitle">Riwayat pesanan</h3><p class="muted">Pesanan simulasi tersimpan di browser ini.</p>
+  const note = gateway.enabled
+    ? "Pesanan Midtrans tersimpan di browser ini. Status terbaru diambil langsung dari Midtrans."
+    : "Pesanan simulasi tersimpan di browser ini.";
+  ordersContent.innerHTML = `<h3 id="ordersTitle">Riwayat pesanan</h3><p class="muted">${note}</p>
     <div class="orders-list">${orders.length ? orders.map((order) => {
       const label = order.status === "paid" ? "Lunas" : order.status === "expired" ? "Kedaluwarsa" : "Menunggu pembayaran";
       const cls = order.status === "paid" ? "status-paid" : order.status === "expired" ? "status-expired" : "status-pending";
       return `<article class="order-item">
         <div class="order-head"><div><strong>${escapeHtml(order.id)}</strong><small>${escapeHtml(order.kosName)} · ${escapeHtml(order.city)}</small></div><span class="status-pill ${cls}">${label}</span></div>
-        <div class="order-meta"><span>Total: <b>${rupiah.format(order.total)}</b></span><span>Metode: <b>${escapeHtml(PAYMENT_METHODS.find((m) => m.id === order.method)?.name || "-")}</b></span><span>Dibuat: <b>${new Date(order.createdAt).toLocaleDateString("id-ID")}</b></span></div>
-        <div class="order-actions">${order.status === "pending" ? `<button type="button" data-resume="${escapeHtml(order.id)}">Lanjut bayar</button>` : ""}<button type="button" data-delete="${escapeHtml(order.id)}">Hapus</button></div>
+        <div class="order-meta"><span>Total: <b>${rupiah.format(order.total)}</b></span><span>Metode: <b>${escapeHtml(PAYMENT_METHODS.find((m) => m.id === order.method)?.name || "-")}</b></span><span>Mode: <b>${order.mode === "real" ? "Midtrans" : "Simulasi"}</b></span><span>Dibuat: <b>${new Date(order.createdAt).toLocaleDateString("id-ID")}</b></span></div>
+        <div class="order-actions">${order.status === "pending" ? `<button type="button" data-resume="${escapeHtml(order.id)}">Lanjut bayar</button>` : ""}${order.mode === "real" ? `<button type="button" data-check-order="${escapeHtml(order.id)}">Cek status</button>` : ""}<button type="button" data-delete="${escapeHtml(order.id)}">Hapus</button></div>
       </article>`;
     }).join("") : '<div class="order-empty">Belum ada pesanan. Buka detail kos lalu klik <strong>Booking &amp; Bayar</strong>.</div>'}</div>`;
 }
@@ -424,7 +627,9 @@ checkoutContent.addEventListener("click", (event) => {
   const copyButton = event.target.closest("[data-copy]");
   if (copyButton) { copyText(copyButton.dataset.copy); return; }
   if (event.target.closest("[data-cancel]")) { checkoutDialog.close(); return; }
-  if (event.target.closest("[data-back]")) { c.step = 1; renderCheckout(); return; }
+  if (event.target.closest("[data-back]")) { c.step = 1; stopTimer(); stopStatusPolling(); renderCheckout(); return; }
+  if (event.target.closest("[data-reopen]")) { reopenPayment(); return; }
+  if (event.target.closest("[data-check]")) { checkPaymentStatus(); return; }
   if (event.target.closest("[data-confirm]")) {
     stopTimer();
     updateOrderStatus("paid");
@@ -447,6 +652,7 @@ checkoutContent.addEventListener("submit", (event) => {
     phone: String(data.get("customerPhone")).trim()
   };
   if (!currentCheckout.method) { toast("Pilih metode pembayaran dulu, ya"); return; }
+  if (currentCheckout.mode === "real") { startRealCheckout(); return; }
   createPendingOrder();
   currentCheckout.step = 2;
   renderCheckout();
@@ -459,12 +665,28 @@ checkoutContent.addEventListener("input", (event) => {
   }
 });
 
-ordersContent.addEventListener("click", (event) => {
+ordersContent.addEventListener("click", async (event) => {
   const resume = event.target.closest("[data-resume]");
   if (resume) {
     const order = orders.find((o) => o.id === resume.dataset.resume);
     const item = order && allKos().find((k) => k.id === order.itemId);
     if (item) { ordersDialog.close(); openCheckout(item, order); }
+    return;
+  }
+  const checkOrder = event.target.closest("[data-check-order]");
+  if (checkOrder) {
+    const order = orders.find((o) => o.id === checkOrder.dataset.checkOrder);
+    if (!order) return;
+    try {
+      const data = await fetchGatewayStatus(order.id);
+      order.status = data.status;
+      store.set(KEYS.orders, orders);
+      renderOrders();
+      render();
+      toast(data.status === "paid" ? "Pesanan dikonfirmasi lunas ✓" : data.status === "expired" ? "Transaksi kedaluwarsa" : "Pembayaran masih menunggu");
+    } catch (error) {
+      toast(error.message || "Gagal mengecek status");
+    }
     return;
   }
   const remove = event.target.closest("[data-delete]");
@@ -478,8 +700,8 @@ ordersContent.addEventListener("click", (event) => {
 });
 
 orderNav.addEventListener("click", () => { renderOrders(); ordersDialog.showModal(); });
-checkoutDialog.addEventListener("close", stopTimer);
-ordersDialog.addEventListener("close", stopTimer);
+checkoutDialog.addEventListener("close", () => { stopTimer(); stopStatusPolling(); });
+ordersDialog.addEventListener("close", () => { stopTimer(); stopStatusPolling(); });
 
 function syncCityOptions() {
   const cities = [...new Set(allKos().map((k) => k.city))].sort();
@@ -573,3 +795,4 @@ mainNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", (
 
 syncCityOptions();
 render();
+initGateway();
