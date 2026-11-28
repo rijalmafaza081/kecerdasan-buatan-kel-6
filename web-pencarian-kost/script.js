@@ -15,7 +15,7 @@ const kosList = [
 ];
 
 const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
-const KEYS = { favorites: "kostkampus:favorites", custom: "kostkampus:custom" };
+const KEYS = { favorites: "kostkampus:favorites", custom: "kostkampus:custom", orders: "kostkampus:orders" };
 
 const store = {
   get(key, fallback) {
@@ -29,6 +29,9 @@ const store = {
 
 let favorites = new Set(store.get(KEYS.favorites, []));
 let customKos = store.get(KEYS.custom, []);
+let orders = store.get(KEYS.orders, []);
+let currentCheckout = null;
+let checkoutTimer = null;
 
 const el = (id) => document.getElementById(id);
 const form = el("filterForm");
@@ -49,6 +52,21 @@ const detailContent = el("detailContent");
 const addDialog = el("addDialog");
 const addForm = el("addForm");
 const toastEl = el("toast");
+const orderNav = el("orderNav");
+const orderCount = el("orderCount");
+const checkoutDialog = el("checkoutDialog");
+const checkoutContent = el("checkoutContent");
+const ordersDialog = el("ordersDialog");
+const ordersContent = el("ordersContent");
+
+const PAYMENT_METHODS = [
+  { id: "bca", icon: "🏦", name: "Virtual Account BCA", desc: "Transfer via rekening virtual" },
+  { id: "bni", icon: "🏦", name: "Virtual Account BNI", desc: "Transfer via rekening virtual" },
+  { id: "qris", icon: "📷", name: "QRIS", desc: "Scan dengan aplikasi apa saja" },
+  { id: "gopay", icon: "🟢", name: "GoPay", desc: "Bayar dari aplikasi Gojek" },
+  { id: "ovo", icon: "🟣", name: "OVO", desc: "Bayar dari aplikasi OVO" },
+  { id: "card", icon: "💳", name: "Kartu Kredit/Debit", desc: "Visa, Mastercard, atau GPN" }
+];
 
 let toastTimer;
 
@@ -126,6 +144,7 @@ function render() {
   resultCount.textContent = `Menampilkan ${items.length} kos`;
   emptyState.hidden = items.length !== 0;
   favCount.textContent = favorites.size;
+  orderCount.textContent = orders.length;
   favNav.setAttribute("aria-pressed", String(favOnlyInput.checked));
   budgetValue.textContent = rupiah.format(Number(budgetInput.value));
 
@@ -170,11 +189,297 @@ function openDetail(item) {
     <div class="detail-facilities">${item.facilities.map((f) => `<span>${escapeHtml(f)}</span>`).join("")}</div>
     <p class="muted">Kontak contoh: ${escapeHtml(item.contact)}</p>
     <div class="detail-actions">
+      <button class="pay-btn" type="button" data-pay="${item.id}">💳 Booking &amp; Bayar</button>
       <a class="contact-btn" href="tel:${escapeHtml(item.contact.replace(/[^0-9]/g, ""))}">📞 Hubungi pemilik</a>
       <button class="save-btn" type="button" data-fav-detail="${item.id}">${active ? "♥ Tersimpan" : "♡ Simpan favorit"}</button>
     </div>`;
   detailDialog.showModal();
 }
+
+/* ---------- Payment gateway simulasi (untuk tugas, tanpa transaksi nyata) ---------- */
+const ADMIN_FEE = 25000;
+
+function stopTimer() {
+  if (checkoutTimer) { clearInterval(checkoutTimer); checkoutTimer = null; }
+}
+
+function generateVA() {
+  return "8808" + Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join("");
+}
+
+function pseudoQr(seed) {
+  const size = 21;
+  let hash = 0;
+  for (const char of String(seed)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  const random = () => { hash = (hash * 1664525 + 1013904223) >>> 0; return hash / 4294967296; };
+  let modules = "";
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
+      let on;
+      if ((row < 7 && col < 7) || (row < 7 && col > size - 8) || (row > size - 8 && col < 7)) {
+        const x = col < 7 ? col : col - size + 7;
+        const y = row < 7 ? row : row - size + 7;
+        on = x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4);
+      } else {
+        on = random() > 0.52;
+      }
+      modules += `<i class="${on ? "on" : ""}"></i>`;
+    }
+  }
+  return modules;
+}
+
+function checkoutSteps(active) {
+  const labels = ["Pilih metode", "Bayar", "Selesai"];
+  return `<div class="checkout-steps">${labels.map((label, index) => {
+    const n = index + 1;
+    const cls = n < active ? "done" : n === active ? "active" : "";
+    return `<span class="cs-step ${cls}"><span>${n < active ? "✓" : n}</span>${label}</span>${index < 2 ? '<i class="cs-line"></i>' : ""}`;
+  }).join("")}</div>`;
+}
+
+function createPendingOrder() {
+  if (!currentCheckout || currentCheckout.orderId) return;
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const id = `KK-${stamp}-${Math.floor(1000 + Math.random() * 9000)}`;
+  currentCheckout.orderId = id;
+  orders.unshift({
+    id,
+    itemId: currentCheckout.item.id,
+    kosName: currentCheckout.item.name,
+    city: currentCheckout.item.city,
+    price: currentCheckout.item.price,
+    total: currentCheckout.item.price + ADMIN_FEE,
+    method: currentCheckout.method,
+    customer: { ...currentCheckout.customer },
+    va: currentCheckout.va,
+    status: "pending",
+    createdAt: new Date().toISOString()
+  });
+  store.set(KEYS.orders, orders);
+  render();
+}
+
+function updateOrderStatus(status) {
+  const order = orders.find((o) => o.id === currentCheckout?.orderId);
+  if (order) {
+    order.status = status;
+    if (status === "paid") order.paidAt = new Date().toISOString();
+    store.set(KEYS.orders, orders);
+  }
+  if (currentCheckout) currentCheckout.status = status;
+  render();
+}
+
+function openCheckout(item, existingOrder = null) {
+  stopTimer();
+  currentCheckout = {
+    item,
+    step: existingOrder ? 2 : 1,
+    method: existingOrder?.method || null,
+    customer: existingOrder?.customer ? { ...existingOrder.customer } : { name: "", email: "", phone: "" },
+    va: existingOrder?.va || generateVA(),
+    endTime: Date.now() + 15 * 60 * 1000,
+    orderId: existingOrder?.id || null,
+    status: existingOrder?.status || "pending"
+  };
+  if (existingOrder) createPendingOrder();
+  checkoutDialog.showModal();
+  renderCheckout();
+}
+
+function paymentInstruction(c) {
+  const method = PAYMENT_METHODS.find((m) => m.id === c.method) || PAYMENT_METHODS[0];
+  const total = c.item.price + ADMIN_FEE;
+  if (c.method === "bca" || c.method === "bni") {
+    return `<div class="va-box"><div><small>Nomor Virtual Account</small><div class="va-number">${escapeHtml(c.va)}</div></div><button class="copy-btn" type="button" data-copy="${escapeHtml(c.va)}">Salin</button></div>
+      <ol><li>Buka aplikasi mobile banking / ATM</li><li>Pilih menu Transfer → Virtual Account</li><li>Masukkan nomor di atas dan nominal ${rupiah.format(total)}</li></ol>`;
+  }
+  if (c.method === "qris") {
+    return `<div class="qr-wrap"><div class="qr-modules">${pseudoQr(c.va + c.orderId)}</div><span class="qr-caption">Scan QRIS ini untuk membayar <strong>${rupiah.format(total)}</strong></span></div>`;
+  }
+  if (c.method === "gopay" || c.method === "ovo") {
+    return `<div class="ewallet-box"><span>Buka aplikasi <strong>${escapeHtml(method.name)}</strong> Anda.</span><span>Kirim pembayaran ke nomor <strong>${escapeHtml(c.customer.phone || "08xxxxxxxxxx")}</strong>.</span><span>Total tagihan: <strong>${rupiah.format(total)}</strong></span></div>
+      <ol><li>Pastikan saldo mencukupi</li><li>Konfirmasi pembayaran di aplikasi</li><li>Klik tombol simulasi di bawah setelah selesai</li></ol>`;
+  }
+  return `<div class="card-pay-grid"><label class="wide">Nomor kartu<input id="cardNumber" inputmode="numeric" placeholder="0000 0000 0000 0000" /></label><label>Berlaku s/d<input placeholder="MM/YY" /></label><label>CVV<input inputmode="numeric" placeholder="123" /></label></div>
+    <ol><li>Isi data kartu Anda (contoh saja, jangan pakai data asli)</li><li>Klik tombol simulasi untuk menyelesaikan pembayaran</li></ol>`;
+}
+
+function renderCheckout() {
+  const c = currentCheckout;
+  if (!c) return;
+  const method = PAYMENT_METHODS.find((m) => m.id === c.method);
+  const total = c.item.price + ADMIN_FEE;
+  let body = "";
+
+  if (c.step === 1) {
+    body = `<div class="summary-box">
+        <div class="summary-row"><span>Kos</span><strong>${escapeHtml(c.item.name)}</strong></div>
+        <div class="summary-row"><span>Lokasi</span><strong>${escapeHtml(c.item.area)}, ${escapeHtml(c.item.city)}</strong></div>
+        <div class="summary-row"><span>Harga kos</span><strong>${rupiah.format(c.item.price)}</strong></div>
+        <div class="summary-row"><span>Biaya layanan</span><strong>${rupiah.format(ADMIN_FEE)}</strong></div>
+        <div class="summary-row total"><span>Total tagihan</span><b>${rupiah.format(total)}</b></div>
+      </div>
+      <form class="checkout-form" id="checkoutForm">
+        <label>Nama lengkap<input name="customerName" required placeholder="Nama Anda" value="${escapeHtml(c.customer.name)}" /></label>
+        <label>Email<input name="customerEmail" type="email" required placeholder="nama@email.com" value="${escapeHtml(c.customer.email)}" /></label>
+        <label>Nomor HP<input name="customerPhone" required placeholder="08xxxxxxxxxx" value="${escapeHtml(c.customer.phone)}" /></label>
+        <div class="form-label">Pilih metode pembayaran</div>
+        <div class="method-grid">${PAYMENT_METHODS.map((m) => `<button class="method-card ${c.method === m.id ? "selected" : ""}" type="button" data-method="${m.id}"><strong>${m.icon} ${m.name}</strong><small>${m.desc}</small></button>`).join("")}</div>
+        <div class="checkout-actions">
+          <button class="btn btn-ghost" type="button" data-cancel>Batal</button>
+          <button class="btn btn-primary" type="submit">Lanjut bayar →</button>
+        </div>
+      </form>`;
+  } else if (c.step === 2) {
+    body = `<div class="pay-instruction">
+        <h4>${method ? method.name : "Metode pembayaran"}</h4>
+        <div class="summary-row"><span>Total tagihan</span><strong>${rupiah.format(total)}</strong></div>
+        ${paymentInstruction(c)}
+        <div class="timer">⏱ Selesaikan dalam <b id="payTimer">15:00</b></div>
+      </div>
+      <div class="checkout-actions">
+        <button class="btn btn-ghost" type="button" data-back>← Kembali</button>
+        <button class="btn btn-primary" type="button" data-confirm>Simulasikan pembayaran ✓</button>
+      </div>`;
+  } else {
+    const success = c.status === "paid";
+    body = `<div class="success-box">
+        <div class="success-icon">${success ? "✓" : "⏱"}</div>
+        <h3>${success ? "Pembayaran berhasil!" : "Waktu pembayaran habis"}</h3>
+        <p>${success ? "Pesanan kos Anda tersimpan di riwayat pesanan." : "Silakan buat pesanan lagi untuk melanjutkan."}</p>
+        <div class="receipt">
+          <div class="receipt-row"><span>ID Pesanan</span><strong>${escapeHtml(c.orderId || "-")}</strong></div>
+          <div class="receipt-row"><span>Kos</span><strong>${escapeHtml(c.item.name)}</strong></div>
+          <div class="receipt-row"><span>Metode</span><strong>${escapeHtml(method?.name || "-")}</strong></div>
+          <div class="receipt-row"><span>Total</span><strong>${rupiah.format(total)}</strong></div>
+          <div class="receipt-row"><span>Status</span><strong>${success ? "Lunas" : "Kedaluwarsa"}</strong></div>
+        </div>
+        <div class="checkout-actions">
+          <button class="btn btn-outline" type="button" data-orders>Lihat pesanan</button>
+          <button class="btn btn-primary" type="button" data-done>Selesai</button>
+        </div>
+      </div>`;
+  }
+
+  checkoutContent.innerHTML = `<h3 id="checkoutTitle">Booking &amp; pembayaran</h3>${checkoutSteps(c.step)}<p class="checkout-note">ⓘ Simulasi untuk keperluan tugas — tidak ada transaksi uang nyata. Jangan gunakan data kartu asli.</p>${body}`;
+
+  if (c.step === 2) {
+    stopTimer();
+    const tick = () => {
+      const remain = Math.max(0, c.endTime - Date.now());
+      const minutes = String(Math.floor(remain / 60000)).padStart(2, "0");
+      const seconds = String(Math.floor((remain % 60000) / 1000)).padStart(2, "0");
+      const timerEl = el("payTimer");
+      if (timerEl) timerEl.textContent = `${minutes}:${seconds}`;
+      if (remain <= 0) {
+        stopTimer();
+        updateOrderStatus("expired");
+        c.step = 3;
+        renderCheckout();
+        toast("Waktu pembayaran habis");
+      }
+    };
+    tick();
+    checkoutTimer = setInterval(tick, 1000);
+  }
+}
+
+function copyText(text) {
+  const done = () => toast("Nomor VA berhasil disalin");
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(() => toast("Gagal menyalin, silakan pilih manual"));
+  else {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); done(); } catch { toast("Gagal menyalin, silakan pilih manual"); }
+    area.remove();
+  }
+}
+
+function renderOrders() {
+  ordersContent.innerHTML = `<h3 id="ordersTitle">Riwayat pesanan</h3><p class="muted">Pesanan simulasi tersimpan di browser ini.</p>
+    <div class="orders-list">${orders.length ? orders.map((order) => {
+      const label = order.status === "paid" ? "Lunas" : order.status === "expired" ? "Kedaluwarsa" : "Menunggu pembayaran";
+      const cls = order.status === "paid" ? "status-paid" : order.status === "expired" ? "status-expired" : "status-pending";
+      return `<article class="order-item">
+        <div class="order-head"><div><strong>${escapeHtml(order.id)}</strong><small>${escapeHtml(order.kosName)} · ${escapeHtml(order.city)}</small></div><span class="status-pill ${cls}">${label}</span></div>
+        <div class="order-meta"><span>Total: <b>${rupiah.format(order.total)}</b></span><span>Metode: <b>${escapeHtml(PAYMENT_METHODS.find((m) => m.id === order.method)?.name || "-")}</b></span><span>Dibuat: <b>${new Date(order.createdAt).toLocaleDateString("id-ID")}</b></span></div>
+        <div class="order-actions">${order.status === "pending" ? `<button type="button" data-resume="${escapeHtml(order.id)}">Lanjut bayar</button>` : ""}<button type="button" data-delete="${escapeHtml(order.id)}">Hapus</button></div>
+      </article>`;
+    }).join("") : '<div class="order-empty">Belum ada pesanan. Buka detail kos lalu klik <strong>Booking &amp; Bayar</strong>.</div>'}</div>`;
+}
+
+checkoutContent.addEventListener("click", (event) => {
+  const c = currentCheckout;
+  if (!c) return;
+  const methodButton = event.target.closest("[data-method]");
+  if (methodButton) {
+    c.method = methodButton.dataset.method;
+    checkoutContent.querySelectorAll("[data-method]").forEach((button) => button.classList.toggle("selected", button === methodButton));
+    return;
+  }
+  const copyButton = event.target.closest("[data-copy]");
+  if (copyButton) { copyText(copyButton.dataset.copy); return; }
+  if (event.target.closest("[data-cancel]")) { checkoutDialog.close(); return; }
+  if (event.target.closest("[data-back]")) { c.step = 1; renderCheckout(); return; }
+  if (event.target.closest("[data-confirm]")) {
+    stopTimer();
+    updateOrderStatus("paid");
+    c.step = 3;
+    renderCheckout();
+    toast("Pembayaran simulasi berhasil");
+    return;
+  }
+  if (event.target.closest("[data-orders]")) { checkoutDialog.close(); renderOrders(); ordersDialog.showModal(); return; }
+  if (event.target.closest("[data-done]")) { checkoutDialog.close(); }
+});
+
+checkoutContent.addEventListener("submit", (event) => {
+  if (event.target.id !== "checkoutForm") return;
+  event.preventDefault();
+  const data = new FormData(event.target);
+  currentCheckout.customer = {
+    name: String(data.get("customerName")).trim(),
+    email: String(data.get("customerEmail")).trim(),
+    phone: String(data.get("customerPhone")).trim()
+  };
+  if (!currentCheckout.method) { toast("Pilih metode pembayaran dulu, ya"); return; }
+  createPendingOrder();
+  currentCheckout.step = 2;
+  renderCheckout();
+});
+
+checkoutContent.addEventListener("input", (event) => {
+  if (event.target.id === "cardNumber") {
+    const digits = event.target.value.replace(/\D/g, "").slice(0, 16);
+    event.target.value = digits.replace(/(.{4})/g, "$1 ").trim();
+  }
+});
+
+ordersContent.addEventListener("click", (event) => {
+  const resume = event.target.closest("[data-resume]");
+  if (resume) {
+    const order = orders.find((o) => o.id === resume.dataset.resume);
+    const item = order && allKos().find((k) => k.id === order.itemId);
+    if (item) { ordersDialog.close(); openCheckout(item, order); }
+    return;
+  }
+  const remove = event.target.closest("[data-delete]");
+  if (remove) {
+    orders = orders.filter((o) => o.id !== remove.dataset.delete);
+    store.set(KEYS.orders, orders);
+    renderOrders();
+    render();
+    toast("Pesanan dihapus");
+  }
+});
+
+orderNav.addEventListener("click", () => { renderOrders(); ordersDialog.showModal(); });
+checkoutDialog.addEventListener("close", stopTimer);
+ordersDialog.addEventListener("close", stopTimer);
 
 function syncCityOptions() {
   const cities = [...new Set(allKos().map((k) => k.city))].sort();
@@ -194,6 +499,12 @@ listings.addEventListener("click", (event) => {
 });
 
 detailContent.addEventListener("click", (event) => {
+  const payButton = event.target.closest("[data-pay]");
+  if (payButton) {
+    const item = allKos().find((k) => k.id === Number(payButton.dataset.pay));
+    if (item) { detailDialog.close(); openCheckout(item); }
+    return;
+  }
   const button = event.target.closest("[data-fav-detail]");
   if (button) { toggleFavorite(Number(button.dataset.favDetail)); openDetail(allKos().find((k) => k.id === Number(button.dataset.favDetail))); }
 });
@@ -243,7 +554,9 @@ addForm.addEventListener("submit", (event) => {
 
 document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => detailDialog.close()));
 document.querySelectorAll("[data-close-add]").forEach((button) => button.addEventListener("click", () => addDialog.close()));
-[detailDialog, addDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
+document.querySelectorAll("[data-close-checkout]").forEach((button) => button.addEventListener("click", () => checkoutDialog.close()));
+document.querySelectorAll("[data-close-orders]").forEach((button) => button.addEventListener("click", () => ordersDialog.close()));
+[detailDialog, addDialog, checkoutDialog, ordersDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 }));
 

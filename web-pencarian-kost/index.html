@@ -33,10 +33,14 @@
       <a href="#solusi">Solusi</a>
       <a href="#daftar">Daftar Kos</a>
       <a href="#cara">Cara Kerja</a>
+      <a href="#pembayaran">Pembayaran</a>
       <a href="#faq">FAQ</a>
     </nav>
 
     <div class="header-actions">
+      <button class="fav-nav" id="orderNav" type="button" title="Lihat riwayat pesanan">
+        <span aria-hidden="true">🧾</span> Pesanan <span class="fav-count" id="orderCount">0</span>
+      </button>
       <button class="fav-nav" id="favNav" type="button" aria-pressed="false" title="Tampilkan kos favorit">
         <span aria-hidden="true">♡</span> Favorit <span class="fav-count" id="favCount">0</span>
       </button>
@@ -219,6 +223,28 @@
       </div>
     </section>
 
+    <section class="section payment-info" id="pembayaran">
+      <div class="payment-banner">
+        <div class="payment-copy">
+          <span class="eyebrow">PEMBAYARAN</span>
+          <h2>Booking kos jadi lebih praktis.</h2>
+          <p>Pilih metode pembayaran favorit Anda, cek ringkasan tagihan, dan simpan bukti pesanan. Semua proses ditampilkan langsung di website.</p>
+          <span class="demo-note">ⓘ Simulasi untuk keperluan tugas — tidak ada transaksi uang nyata.</span>
+        </div>
+        <div class="payment-methods" aria-label="Metode pembayaran yang tersedia">
+          <span><b>VA</b> Virtual Account</span>
+          <span><b>QR</b> QRIS</span>
+          <span><b>e</b> E-Wallet</span>
+          <span><b>💳</b> Kartu</span>
+        </div>
+      </div>
+      <div class="payment-steps">
+        <article><span>1</span><strong>Pilih kos</strong><small>Buka detail kos yang Anda minati</small></article>
+        <article><span>2</span><strong>Isi & bayar</strong><small>Pilih metode dan konfirmasi tagihan</small></article>
+        <article><span>3</span><strong>Selesai</strong><small>Simpan bukti dan cek riwayat pesanan</small></article>
+      </div>
+    </section>
+
     <section class="section voices" id="testimoni">
       <div class="section-head">
         <span class="eyebrow">CERITA MAHASISWA</span>
@@ -293,6 +319,16 @@
       <label>Catatan singkat<textarea name="note" rows="3" placeholder="Ceritakan keunggulan kos ini..."></textarea></label>
       <button class="btn btn-primary" type="submit">Simpan kos</button>
     </form>
+  </dialog>
+
+  <dialog id="checkoutDialog" aria-labelledby="checkoutTitle">
+    <button class="dialog-close" type="button" data-close-checkout aria-label="Tutup">×</button>
+    <div id="checkoutContent"></div>
+  </dialog>
+
+  <dialog id="ordersDialog" aria-labelledby="ordersTitle">
+    <button class="dialog-close" type="button" data-close-orders aria-label="Tutup">×</button>
+    <div id="ordersContent"></div>
   </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
