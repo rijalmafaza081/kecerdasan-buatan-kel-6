@@ -3,118 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="KostKampus membantu mahasiswa mencari kos di Jawa Tengah tanpa tanya-tanya terus." />
-  <title>KostKampus — Cari Kos di Jawa Tengah Tanpa Ribet</title>
+  <meta name="theme-color" content="#3730a3" />
+  <meta name="description" content="KostKampus — platform pencarian kos nyaman di Jawa Tengah. Bandingkan harga, jarak, dan fasilitas dalam satu tempat." />
+  <title>KostKampus — Cari Kos Nyaman di Jawa Tengah</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="#beranda"><span class="brand-mark">K</span><span>KostKampus</span></a>
-    <nav aria-label="Navigasi utama">
+  <div class="topbar">
+    <span>🎓 Dibuat oleh <strong>Kelompok 6</strong> · Mata Kuliah Kecerdasan Buatan</span>
+    <a href="https://github.com/rijalmafaza081/kecerdasan-buatan-kel-6" target="_blank" rel="noopener">Lihat repositori ↗</a>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#beranda" aria-label="KostKampus beranda">
+      <span class="brand-mark">K</span>
+      <span class="brand-text">Kost<span>Kampus</span></span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mainNav">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="main-nav" id="mainNav" aria-label="Navigasi utama">
+      <a href="#beranda">Beranda</a>
+      <a href="#masalah">Masalah</a>
+      <a href="#solusi">Solusi</a>
       <a href="#daftar">Daftar Kos</a>
       <a href="#cara">Cara Kerja</a>
-      <a class="nav-cta" href="#daftar">Cari Sekarang <span aria-hidden="true">↗</span></a>
+      <a href="#faq">FAQ</a>
     </nav>
+
+    <div class="header-actions">
+      <button class="fav-nav" id="favNav" type="button" aria-pressed="false" title="Tampilkan kos favorit">
+        <span aria-hidden="true">♡</span> Favorit <span class="fav-count" id="favCount">0</span>
+      </button>
+      <a class="btn btn-sm btn-primary" href="#daftar">Cari Kos <span aria-hidden="true">→</span></a>
+    </div>
   </header>
 
   <main>
     <section class="hero" id="beranda">
-      <div class="hero-glow glow-a" aria-hidden="true"></div>
-      <div class="hero-glow glow-b" aria-hidden="true"></div>
+      <div class="hero-shape shape-one" aria-hidden="true"></div>
+      <div class="hero-shape shape-two" aria-hidden="true"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
 
       <div class="hero-copy">
-        <span class="badge"><span class="badge-dot"></span>Tugas Project · Kelompok 6 Kecerdasan Buatan</span>
-        <h1>Cari kos di Jawa Tengah, <em>tanpa tanya-tanya terus.</em></h1>
+        <span class="badge"><span class="badge-dot"></span> Platform pencarian kos · Jawa Tengah</span>
+        <h1>Cari kos nyaman, <em>tanpa drama tanya-tanya.</em></h1>
         <p class="lead">
-          Informasi kos sering tersebar di grup WhatsApp, status, dan kata-kata teman.
-          KostKampus mengumpulkannya di satu tempat supaya mahasiswa bisa membandingkan
-          harga, jarak ke kampus, dan fasilitas sebelum memutuskan.
+          Informasi kos masih tersebar di grup chat, status, dan cerita teman. KostKampus
+          mengumpulkan harga, jarak ke kampus, dan fasilitas dalam satu tempat supaya
+          mahasiswa bisa memutuskan dengan tenang.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#daftar">Lihat kos tersedia <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#cara">Bagaimana cara kerjanya?</a>
+          <a class="btn btn-primary btn-lg" href="#daftar">Jelajahi kos <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-lg" href="#cara">Lihat cara kerjanya</a>
         </div>
-        <div class="trust-row" aria-label="Ringkasan pencarian">
-          <div><strong>8</strong><span>data kos contoh</span></div>
+        <div class="hero-stats" aria-label="Ringkasan platform">
+          <div><strong id="statKos">12</strong><span>data kos contoh</span></div>
           <div><strong>7</strong><span>kota di Jawa Tengah</span></div>
-          <div><strong>3</strong><span>filter utama</span></div>
+          <div><strong>4.8</strong><span>rata-rata rating</span></div>
         </div>
       </div>
 
-      <aside class="hero-card" aria-label="Ilustrasi kartu kos">
-        <div class="hero-card-top">
-          <span class="pill"><span aria-hidden="true">✓</span> Terverifikasi</span>
-          <span class="rating">★ 4.9</span>
+      <div class="hero-visual">
+        <div class="showcase-card">
+          <div class="showcase-head">
+            <span><span class="live-dot"></span> Kos terdekat untuk Anda</span>
+            <span class="showcase-count" id="showcaseCount">12 tersedia</span>
+          </div>
+          <div class="mini-list">
+            <article class="mini-row"><span class="mini-thumb theme-1">🏠</span><div><strong>Kos Bintang Timur</strong><small>Semarang · 3 menit ke kampus</small></div><b>Rp1,75jt</b></article>
+            <article class="mini-row"><span class="mini-thumb theme-2">🏡</span><div><strong>Griya Mahasiswa</strong><small>Salatiga · 10 menit ke kampus</small></div><b>Rp1,5jt</b></article>
+            <article class="mini-row"><span class="mini-thumb theme-3">🏘️</span><div><strong>Kos Melati 2</strong><small>Surakarta · 8 menit ke kampus</small></div><b>Rp950rb</b></article>
+          </div>
+          <div class="showcase-foot"><span>Filter harga</span><span>Fasilitas</span><span>Jarak</span><span>✓ Siap pakai</span></div>
         </div>
-        <div class="hero-illustration" aria-hidden="true">
-          <svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#dbeafe" />
-                <stop offset="1" stop-color="#ccfbf1" />
-              </linearGradient>
-            </defs>
-            <rect width="320" height="160" rx="18" fill="url(#sky)" />
-            <circle cx="264" cy="34" r="15" fill="#fbbf24" opacity="0.9" />
-            <path d="M0 128 Q80 100 160 130 T320 124 V160 H0Z" fill="#a7f3d0" opacity="0.75" />
-            <rect x="18" y="72" width="72" height="58" rx="6" fill="#ffffff" opacity="0.92" />
-            <path d="M14 74 L54 48 L94 74Z" fill="#3b6cf6" />
-            <rect x="32" y="86" width="12" height="14" rx="2" fill="#bfdbfe" />
-            <rect x="56" y="86" width="12" height="14" rx="2" fill="#bfdbfe" />
-            <rect x="130" y="66" width="110" height="64" rx="8" fill="#ffffff" />
-            <path d="M122 68 L185 28 L248 68Z" fill="#14b8a6" />
-            <rect x="148" y="84" width="28" height="26" rx="4" fill="#bfdbfe" />
-            <rect x="194" y="84" width="28" height="26" rx="4" fill="#bfdbfe" />
-            <rect x="172" y="100" width="26" height="30" rx="4" fill="#3b6cf6" />
-            <circle cx="192" cy="115" r="2" fill="#ffffff" />
-            <path d="M185 132 V152" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 8" />
-          </svg>
-        </div>
-        <div class="hero-card-title">
-          <h2>Kos Bintang Timur</h2>
-          <span class="hero-card-tag">Pilihan teratas</span>
-        </div>
-        <p class="muted location-line"><span aria-hidden="true">📍</span> Semarang · 3 menit ke kampus</p>
-        <ul class="mini-facts">
-          <li>Wi-Fi</li><li>AC</li><li>Laundry</li>
-        </ul>
-        <div class="hero-card-bottom">
-          <span>Rp1.750.000<span class="per">/bulan</span></span>
-          <button class="link-btn" type="button" data-demo-detail>Lihat detail →</button>
-        </div>
-      </aside>
+        <div class="floating-badge badge-top"><span>✓</span> Data terverifikasi</div>
+        <div class="floating-badge badge-bottom"><span>★</span> 4.8 rating rata-rata</div>
+      </div>
     </section>
 
-    <section class="catalog" id="daftar">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">CARI KOS</span>
-          <h2>Temukan tempat tinggal yang cocok</h2>
-          <p>Geser slider budget, pilih kota, dan centang fasilitas yang wajib ada.</p>
-        </div>
-        <p class="disclaimer">Data di bawah adalah <strong>contoh untuk keperluan tugas</strong>, bukan iklan kos nyata.</p>
+    <section class="section problem" id="masalah">
+      <div class="section-head">
+        <span class="eyebrow">MASALAHNYA</span>
+        <h2>Cari kos itu ribet, ya?</h2>
+        <p>Empat hal yang paling sering bikin mahasiswa bingung sebelum memutuskan tempat tinggal.</p>
       </div>
+      <div class="problem-grid">
+        <article class="problem-card"><span class="problem-icon icon-1">📱</span><h3>Info tersebar</h3><p>Iklan ada di grup WhatsApp, status, dan media sosial. Sulit dicek ulang nanti.</p></article>
+        <article class="problem-card"><span class="problem-icon icon-2">🚶</span><h3>Jarak tak jelas</h3><p>Yang terlihat "dekat", ternyata harus bangun lebih pagi atau berganti angkutan.</p></article>
+        <article class="problem-card"><span class="problem-icon icon-3">💰</span><h3>Harga tak transparan</h3><p>Beda Info belum tentu sama dengan harga akhir saat tanya langsung ke pemilik.</p></article>
+        <article class="problem-card"><span class="problem-icon icon-4">🧾</span><h3>Fasilitas tak rinci</h3><p>Wi-Fi, laundry, atau parkir sering baru diketahui setelah pindah.</p></article>
+      </div>
+    </section>
 
-      <div class="filter-intro">
-        <span class="filter-icon" aria-hidden="true">⚙️</span>
-        <div>
-          <strong>Atur pencarian Anda</strong>
-          <small>Hasil berubah langsung saat filter diubah</small>
+    <section class="section solution" id="solusi">
+      <div class="solution-grid">
+        <div class="solution-copy">
+          <span class="eyebrow">SOLUSI KAMI</span>
+          <h2>Satu halaman, semua keputusan lebih mudah.</h2>
+          <p>KostKampus menyajikan informasi kos yang rapi, bisa dibandingkan, dan bisa disimpan. Tanpa perlu login, tanpa backend, langsung bisa dipakai.</p>
+          <ul class="check-list">
+            <li><span>✓</span> Filter berdasarkan kota, tipe, budget, dan fasilitas</li>
+            <li><span>✓</span> Urutkan sesuai jarak, harga, atau rating</li>
+            <li><span>✓</span> Simpan kos favorit di perangkat Anda</li>
+            <li><span>✓</span> Tambahkan data kos baru lewat formulir</li>
+          </ul>
+          <a class="text-link" href="#daftar">Coba sekarang <span aria-hidden="true">→</span></a>
         </div>
+        <div class="solution-visual" aria-label="Ilustrasi antarmuka pencarian">
+          <div class="phone-mock">
+            <div class="phone-bar"><span></span><span></span><span></span></div>
+            <div class="phone-search">🔍 Cari kos di Jawa Tengah</div>
+            <div class="phone-chips"><span>Semarang</span><span>Surakarta</span><span>Salatiga</span></div>
+            <div class="phone-card"><span class="phone-thumb">🏠</span><div><strong>Kos Pagar Emas</strong><small>Semarang · Wi-Fi, AC</small><b>Rp1.250.000</b></div></div>
+            <div class="phone-card"><span class="phone-thumb alt">🏡</span><div><strong>Kos Hemat Raya</strong><small>Kudus · Wi-Fi, Parkir</small><b>Rp650.000</b></div></div>
+            <div class="phone-bottom"><span>🏠 Beranda</span><span>♡ Favorit</span><span>👤 Profil</span></div>
+          </div>
+          <div class="solution-glow" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section catalog" id="daftar">
+      <div class="section-head catalog-head">
+        <div>
+          <span class="eyebrow">DATA KOS</span>
+          <h2>Jelajahi kos yang tersedia</h2>
+          <p>Atur filter, bandingkan, lalu simpan yang paling cocok. Data di bawah bersifat contoh untuk tugas.</p>
+        </div>
+        <button class="btn btn-outline" id="addBtn" type="button"><span aria-hidden="true">＋</span> Tambah Kos</button>
       </div>
 
       <form class="filters" id="filterForm">
         <label class="field field-search">
           <span>Cari nama atau kota</span>
-          <input type="search" id="keyword" placeholder="Contoh: Semarang, putri, dekat kampus" autocomplete="off" />
+          <input type="search" id="keyword" placeholder="Contoh: Semarang, putri, Wi-Fi" autocomplete="off" />
         </label>
-
         <label class="field">
           <span>Kota</span>
-          <select id="area">
+          <select id="city">
             <option value="">Semua kota</option>
             <option value="Semarang">Semarang</option>
             <option value="Surakarta">Surakarta</option>
@@ -125,13 +157,20 @@
             <option value="Jepara">Jepara</option>
           </select>
         </label>
-
+        <label class="field">
+          <span>Tipe</span>
+          <select id="type">
+            <option value="">Semua tipe</option>
+            <option value="Putri">Putri</option>
+            <option value="Putra">Putra</option>
+            <option value="Campur">Campur</option>
+          </select>
+        </label>
         <label class="field">
           <span>Budget maksimal</span>
           <input type="range" id="budget" min="500000" max="2500000" step="50000" value="2500000" />
           <output id="budgetValue" for="budget">Rp2.500.000</output>
         </label>
-
         <fieldset class="field field-checks">
           <legend>Fasilitas wajib</legend>
           <label><input type="checkbox" name="facility" value="Wi-Fi" /> Wi-Fi</label>
@@ -139,7 +178,6 @@
           <label><input type="checkbox" name="facility" value="Laundry" /> Laundry</label>
           <label><input type="checkbox" name="facility" value="Parkir" /> Parkir</label>
         </fieldset>
-
         <label class="field">
           <span>Urutkan</span>
           <select id="sort">
@@ -149,43 +187,115 @@
             <option value="rating">Rating tertinggi</option>
           </select>
         </label>
-
-        <button class="btn btn-reset" type="reset">Reset filter</button>
+        <div class="filter-actions">
+          <label class="fav-toggle"><input type="checkbox" id="favOnly" /> <span aria-hidden="true">♡</span> Favorit saja</label>
+          <button class="btn btn-reset" type="reset">Reset</button>
+        </div>
       </form>
 
       <div class="results-head">
-        <h3 id="resultCount">Menampilkan 8 kos</h3>
-        <span class="muted">Urutan dapat diubah sesuai kebutuhan Anda</span>
+        <h3 id="resultCount">Menampilkan 12 kos</h3>
+        <span class="muted">Klik ♡ untuk menyimpan, klik kartu untuk detail</span>
       </div>
-
       <div class="grid" id="listings" aria-live="polite"></div>
-      <p class="empty" id="emptyState" hidden>Tidak ada kos yang cocok. Coba longgarkan filter atau naikkan budget.</p>
+      <div class="empty" id="emptyState" hidden>
+        <span aria-hidden="true">🔍</span>
+        <strong>Belum ada kos yang cocok</strong>
+        <p>Coba naikkan budget, pilih kota lain, atau kurangi fasilitas wajib.</p>
+        <button class="btn btn-outline" type="button" id="emptyReset">Reset filter</button>
+      </div>
     </section>
 
-    <section class="steps" id="cara">
-      <span class="eyebrow">CARA KERJA</span>
-      <h2>Tiga langkah, langsung ketemu</h2>
-      <div class="step-grid">
-        <article><span class="step-no">1</span><span class="step-icon" aria-hidden="true">🎯</span><h3>Tentukan kebutuhan</h3><p>Isi budget, kota, dan fasilitas yang tidak bisa ditawar.</p></article>
-        <article><span class="step-no">2</span><span class="step-icon" aria-hidden="true">🔍</span><h3>Bandingkan pilihan</h3><p>Lihat jarak ke kampus, harga, dan fasilitas dalam satu tampilan.</p></article>
-        <article><span class="step-no">3</span><span class="step-icon" aria-hidden="true">📞</span><h3>Hubungi pemilik</h3><p>Klik detail untuk melihat kontak dan jadwal viewing.</p></article>
+    <section class="section steps" id="cara">
+      <div class="section-head">
+        <span class="eyebrow">CARA KERJA</span>
+        <h2>Tiga langkah, langsung ketemu</h2>
+        <p>Dari bingung sampai punya daftar kos yang layak dicek.</p>
       </div>
+      <div class="step-grid">
+        <article><span class="step-no">1</span><span class="step-icon">🎯</span><h3>Tentukan kebutuhan</h3><p>Isi kota, budget, tipe, dan fasilitas yang tidak bisa ditawar.</p></article>
+        <article><span class="step-no">2</span><span class="step-icon">🔍</span><h3>Bandingkan pilihan</h3><p>Lihat jarak, harga, dan rating berdampingan dalam satu halaman.</p></article>
+        <article><span class="step-no">3</span><span class="step-icon">📞</span><h3>Simpan & hubungi</h3><p>Tandai favorit, buka detail, lalu hubungi pemilik untuk jadwal viewing.</p></article>
+      </div>
+    </section>
+
+    <section class="section voices" id="testimoni">
+      <div class="section-head">
+        <span class="eyebrow">CERITA MAHASISWA</span>
+        <h2>Katanya, lebih gampang begini.</h2>
+        <p>Testimoni ilustratif untuk kebutuhan presentasi tugas.</p>
+      </div>
+      <div class="voice-grid">
+        <article class="voice-card"><span class="quote">“</span><p>Dulu saya scroll grup WhatsApp sampai capek. Sekarang tinggal filter budget, langsung dapat beberapa pilihan.</p><div class="voice-person"><span class="avatar">A</span><div><strong>Anisa</strong><small>Mahasiswa · Semarang</small></div><span class="stars">★★★★★</span></div></article>
+        <article class="voice-card"><span class="quote">“</span><p>Fitur favoritnya helping banget. Jadi nggak perlu catat manual di notes HP.</p><div class="voice-person"><span class="avatar alt">R</span><div><strong>Raka</strong><small>Mahasiswa · Surakarta</small></div><span class="stars">★★★★★</span></div></article>
+        <article class="voice-card"><span class="quote">“</span><p>Bandingin jarak ke kampus jauh lebih gampang. Akhirnya dapat kos yang nggak bikin bangun jam 4 pagi.</p><div class="voice-person"><span class="avatar third">D</span><div><strong>Dinda</strong><small>Mahasiswa · Salatiga</small></div><span class="stars">★★★★★</span></div></article>
+      </div>
+    </section>
+
+    <section class="section faq" id="faq">
+      <div class="section-head">
+        <span class="eyebrow">PERTANYAAN UMUM</span>
+        <h2>Yang sering ditanyakan</h2>
+      </div>
+      <div class="faq-list">
+        <details open><summary>Apakah data kos di sini data nyata?<span>+</span></summary><p>Belum. Seluruh data adalah contoh untuk keperluan tugas Kelompok 6. Anda bisa menambahkan data sendiri lewat tombol <strong>Tambah Kos</strong>; datanya tersimpan di browser Anda.</p></details>
+        <details><summary>Apakah perlu login atau membayar?<span>+</span></summary><p>Tidak. KostKampus berjalan sepenuhnya di browser tanpa backend. Gratis dan bisa dibuka langsung dari link.</p></details>
+        <details><summary>Bagaimana cara menyimpan kos favorit?<span>+</span></summary><p>Klik ikon ♡ pada kartu kos. Favorit tersimpan di perangkat Anda dan bisa ditampilkan lewat tombol <strong>Favorit</strong> di header atau filter <strong>Favorit saja</strong>.</p></details>
+        <details><summary>Bisa dipakai untuk kota lain di luar Jawa Tengah?<span>+</span></summary><p>Bisa. Pilih <strong>Tambah Kos</strong> lalu isi kota sesuai kebutuhan; nanti kota tersebut akan muncul sebagai pilihan filter baru.</p></details>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="cta-copy">
+        <span class="eyebrow">SIAP MEMUTUSKAN?</span>
+        <h2>Tempat tinggal yang pas dimulai dari info yang jelas.</h2>
+        <p>Coba jelajahi kos, simpan favorit, dan bandingkan pilihan Anda sekarang.</p>
+      </div>
+      <a class="btn btn-light btn-lg" href="#daftar">Mulai cari kos <span aria-hidden="true">→</span></a>
     </section>
   </main>
 
-  <footer>
-    <div class="footer-top">
-      <div class="brand"><span class="brand-mark">K</span><span>KostKampus</span></div>
-      <p>Prototype web statis untuk tugas Kelompok 6 — mengatasi kesulitan mahasiswa mencari kos di Jawa Tengah.</p>
+  <footer class="footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#beranda"><span class="brand-mark">K</span><span class="brand-text">Kost<span>Kampus</span></span></a>
+        <p>Platform sederhana untuk membantu mahasiswa menemukan kos yang nyaman di Jawa Tengah. Dibuat sebagai tugas project Kelompok 6 Kecerdasan Buatan.</p>
+      </div>
+      <div class="footer-col"><h4>Navigasi</h4><a href="#masalah">Masalah</a><a href="#solusi">Solusi</a><a href="#daftar">Daftar Kos</a><a href="#faq">FAQ</a></div>
+      <div class="footer-col"><h4>Kota Populer</h4><span>Semarang</span><span>Surakarta</span><span>Salatiga</span><span>Kudus</span></div>
+      <div class="footer-col"><h4>Tentang</h4><a href="https://github.com/rijalmafaza081/kecerdasan-buatan-kel-6" target="_blank" rel="noopener">Repositori GitHub</a><span>HTML · CSS · JavaScript</span><span>Tanpa backend</span></div>
     </div>
-    <p class="muted">HTML · CSS · JavaScript · Tanpa backend · Data bersifat contoh</p>
+    <div class="footer-bottom"><span>© 2026 KostKampus · Kelompok 6</span><span>Data bersifat contoh untuk keperluan tugas.</span></div>
   </footer>
 
   <dialog id="detailDialog" aria-labelledby="detailTitle">
-    <button class="dialog-close" type="button" aria-label="Tutup" data-close>×</button>
+    <button class="dialog-close" type="button" data-close aria-label="Tutup">×</button>
     <div id="detailContent"></div>
   </dialog>
 
+  <dialog id="addDialog" aria-labelledby="addTitle">
+    <button class="dialog-close" type="button" data-close-add aria-label="Tutup">×</button>
+    <h3 id="addTitle">Tambah data kos</h3>
+    <p class="muted">Data yang Anda tambahkan tersimpan di browser ini dan ikut tampil dalam pencarian.</p>
+    <form id="addForm">
+      <label>Nama kos<input name="name" required placeholder="Contoh: Kos Pagar Emas" /></label>
+      <div class="form-row">
+        <label>Kota<input name="city" required placeholder="Contoh: Semarang" /></label>
+        <label>Lokasi / area<input name="area" placeholder="Contoh: Tembalang" /></label>
+      </div>
+      <div class="form-row">
+        <label>Tipe<select name="type"><option>Putri</option><option>Putra</option><option>Campur</option></select></label>
+        <label>Harga per bulan (Rp)<input name="price" type="number" min="100000" step="50000" required placeholder="1250000" /></label>
+      </div>
+      <label>Jarak ke kampus (menit)<input name="distance" type="number" min="1" max="120" value="10" /></label>
+      <fieldset class="form-facilities"><legend>Fasilitas</legend><label><input type="checkbox" name="facility" value="Wi-Fi" /> Wi-Fi</label><label><input type="checkbox" name="facility" value="AC" /> AC</label><label><input type="checkbox" name="facility" value="Laundry" /> Laundry</label><label><input type="checkbox" name="facility" value="Parkir" /> Parkir</label></fieldset>
+      <label>Kontak contoh<input name="contact" placeholder="0812-0000-1001" /></label>
+      <label>Catatan singkat<textarea name="note" rows="3" placeholder="Ceritakan keunggulan kos ini..."></textarea></label>
+      <button class="btn btn-primary" type="submit">Simpan kos</button>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>
