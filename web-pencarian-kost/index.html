@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="KostKampus membantu mahasiswa mencari kos dekat kampus tanpa tanya-tanya terus." />
-  <title>KostKampus — Cari Kos Dekat Kampus Tanpa Ribet</title>
+  <meta name="description" content="KostKampus membantu mahasiswa mencari kos di Jawa Tengah tanpa tanya-tanya terus." />
+  <title>KostKampus — Cari Kos di Jawa Tengah Tanpa Ribet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -27,11 +27,11 @@
 
       <div class="hero-copy">
         <span class="badge"><span class="badge-dot"></span>Tugas Project · Kelompok 6 Kecerdasan Buatan</span>
-        <h1>Cari kos dekat kampus, <em>tanpa tanya-tanya terus.</em></h1>
+        <h1>Cari kos di Jawa Tengah, <em>tanpa tanya-tanya terus.</em></h1>
         <p class="lead">
           Informasi kos sering tersebar di grup WhatsApp, status, dan kata-kata teman.
           KostKampus mengumpulkannya di satu tempat supaya mahasiswa bisa membandingkan
-          harga, jarak, dan fasilitas sebelum memutuskan.
+          harga, jarak ke kampus, dan fasilitas sebelum memutuskan.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#daftar">Lihat kos tersedia <span aria-hidden="true">→</span></a>
@@ -39,7 +39,7 @@
         </div>
         <div class="trust-row" aria-label="Ringkasan pencarian">
           <div><strong>8</strong><span>data kos contoh</span></div>
-          <div><strong>5</strong><span>area sekitar kampus</span></div>
+          <div><strong>7</strong><span>kota di Jawa Tengah</span></div>
           <div><strong>3</strong><span>filter utama</span></div>
         </div>
       </div>
@@ -47,7 +47,7 @@
       <aside class="hero-card" aria-label="Ilustrasi kartu kos">
         <div class="hero-card-top">
           <span class="pill"><span aria-hidden="true">✓</span> Terverifikasi</span>
-          <span class="rating">★ 4.8</span>
+          <span class="rating">★ 4.9</span>
         </div>
         <div class="hero-illustration" aria-hidden="true">
           <svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">
@@ -74,15 +74,15 @@
           </svg>
         </div>
         <div class="hero-card-title">
-          <h2>Kos Pagar Emas</h2>
+          <h2>Kos Bintang Timur</h2>
           <span class="hero-card-tag">Pilihan teratas</span>
         </div>
-        <p class="muted location-line"><span aria-hidden="true">📍</span> Pogung · 7 menit ke kampus</p>
+        <p class="muted location-line"><span aria-hidden="true">📍</span> Semarang · 3 menit ke kampus</p>
         <ul class="mini-facts">
           <li>Wi-Fi</li><li>AC</li><li>Laundry</li>
         </ul>
         <div class="hero-card-bottom">
-          <span>Rp1.250.000<span class="per">/bulan</span></span>
+          <span>Rp1.750.000<span class="per">/bulan</span></span>
           <button class="link-btn" type="button" data-demo-detail>Lihat detail →</button>
         </div>
       </aside>
@@ -93,7 +93,7 @@
         <div>
           <span class="eyebrow">CARI KOS</span>
           <h2>Temukan tempat tinggal yang cocok</h2>
-          <p>Geser slider budget, pilih area, dan centang fasilitas yang wajib ada.</p>
+          <p>Geser slider budget, pilih kota, dan centang fasilitas yang wajib ada.</p>
         </div>
         <p class="disclaimer">Data di bawah adalah <strong>contoh untuk keperluan tugas</strong>, bukan iklan kos nyata.</p>
       </div>
@@ -108,19 +108,21 @@
 
       <form class="filters" id="filterForm">
         <label class="field field-search">
-          <span>Cari nama atau area</span>
-          <input type="search" id="keyword" placeholder="Contoh: Pogung, putri, dekat kampus" autocomplete="off" />
+          <span>Cari nama atau kota</span>
+          <input type="search" id="keyword" placeholder="Contoh: Semarang, putri, dekat kampus" autocomplete="off" />
         </label>
 
         <label class="field">
-          <span>Area</span>
+          <span>Kota</span>
           <select id="area">
-            <option value="">Semua area</option>
-            <option value="Pogung">Pogung</option>
-            <option value="Sinduadi">Sinduadi</option>
-            <option value="Malangjiwan">Malangjiwan</option>
-            <option value="Tembalang">Tembalang</option>
-            <option value="Bantul">Bantul</option>
+            <option value="">Semua kota</option>
+            <option value="Semarang">Semarang</option>
+            <option value="Surakarta">Surakarta</option>
+            <option value="Salatiga">Salatiga</option>
+            <option value="Kudus">Kudus</option>
+            <option value="Pekalongan">Pekalongan</option>
+            <option value="Demak">Demak</option>
+            <option value="Jepara">Jepara</option>
           </select>
         </label>
 
@@ -164,7 +166,7 @@
       <span class="eyebrow">CARA KERJA</span>
       <h2>Tiga langkah, langsung ketemu</h2>
       <div class="step-grid">
-        <article><span class="step-no">1</span><span class="step-icon" aria-hidden="true">🎯</span><h3>Tentukan kebutuhan</h3><p>Isi budget, area, dan fasilitas yang tidak bisa ditawar.</p></article>
+        <article><span class="step-no">1</span><span class="step-icon" aria-hidden="true">🎯</span><h3>Tentukan kebutuhan</h3><p>Isi budget, kota, dan fasilitas yang tidak bisa ditawar.</p></article>
         <article><span class="step-no">2</span><span class="step-icon" aria-hidden="true">🔍</span><h3>Bandingkan pilihan</h3><p>Lihat jarak ke kampus, harga, dan fasilitas dalam satu tampilan.</p></article>
         <article><span class="step-no">3</span><span class="step-icon" aria-hidden="true">📞</span><h3>Hubungi pemilik</h3><p>Klik detail untuk melihat kontak dan jadwal viewing.</p></article>
       </div>
@@ -174,7 +176,7 @@
   <footer>
     <div class="footer-top">
       <div class="brand"><span class="brand-mark">K</span><span>KostKampus</span></div>
-      <p>Prototype web statis untuk tugas Kelompok 6 — mengatasi kesulitan mahasiswa mencari kos.</p>
+      <p>Prototype web statis untuk tugas Kelompok 6 — mengatasi kesulitan mahasiswa mencari kos di Jawa Tengah.</p>
     </div>
     <p class="muted">HTML · CSS · JavaScript · Tanpa backend · Data bersifat contoh</p>
   </footer>

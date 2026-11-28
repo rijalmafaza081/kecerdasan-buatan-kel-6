@@ -1,58 +1,58 @@
-// Data contoh untuk prototype tugas. Bukan iklan kos nyata.
+// Data contoh untuk prototype tugas di Jawa Tengah. Bukan iklan kos nyata.
 const kosList = [
   {
     id: 1,
     name: "Kos Pagar Emas",
-    area: "Pogung",
-    distance: 7,
+    area: "Semarang",
+    distance: 5,
     price: 1250000,
     type: "Putri",
     rating: 4.8,
     facilities: ["Wi-Fi", "AC", "Laundry"],
     contact: "0812-0000-1001",
-    note: "Jalan kaki 7 menit ke gerbang kampus, tersedia jam 5 pagi untuk berangkat kuliah."
+    note: "Dekat area Tembalang, jalan kaki ke kampus, ada akses jam 5 pagi untuk berangkat kuliah."
   },
   {
     id: 2,
     name: "Kos Melati 2",
-    area: "Sinduadi",
-    distance: 12,
+    area: "Surakarta",
+    distance: 8,
     price: 950000,
     type: "Putra",
     rating: 4.5,
     facilities: ["Wi-Fi", "Parkir"],
     contact: "0812-0000-1002",
-    note: "Lingkungan tenang, dekat halte angkutan kampus."
+    note: "Lingkungan tenang, dekat halte angkutan kota dan area kampus UNS."
   },
   {
     id: 3,
     name: "Griya Mahasiswa",
-    area: "Malangjiwan",
+    area: "Salatiga",
     distance: 10,
     price: 1500000,
     type: "Campur",
     rating: 4.7,
     facilities: ["Wi-Fi", "AC", "Laundry", "Parkir"],
     contact: "0812-0000-1003",
-    note: "Ada ruang belajar bersama dan area diskusi kelompok."
+    note: "Ada ruang belajar bersama dan area diskusi kelompok, dekat kampus UKSW."
   },
   {
     id: 4,
     name: "Kos Bintang Timur",
-    area: "Tembalang",
-    distance: 5,
+    area: "Semarang",
+    distance: 3,
     price: 1750000,
     type: "Putri",
     rating: 4.9,
     facilities: ["Wi-Fi", "AC", "Laundry"],
     contact: "0812-0000-1004",
-    note: "Paling dekat kampus, cocok untuk kelas pagi."
+    note: "Paling dekat kampus, cocok untuk kelas pagi dan jadwal padat."
   },
   {
     id: 5,
     name: "Kos Hemat Raya",
-    area: "Bantul",
-    distance: 25,
+    area: "Kudus",
+    distance: 20,
     price: 650000,
     type: "Campur",
     rating: 4.1,
@@ -63,8 +63,8 @@ const kosList = [
   {
     id: 6,
     name: "Rumah Kos Cendana",
-    area: "Pogung",
-    distance: 9,
+    area: "Pekalongan",
+    distance: 12,
     price: 2100000,
     type: "Putra",
     rating: 4.6,
@@ -75,8 +75,8 @@ const kosList = [
   {
     id: 7,
     name: "Kos Diraja",
-    area: "Sinduadi",
-    distance: 15,
+    area: "Demak",
+    distance: 14,
     price: 1100000,
     type: "Putri",
     rating: 4.3,
@@ -87,8 +87,8 @@ const kosList = [
   {
     id: 8,
     name: "Kos Taman Siswa",
-    area: "Malangjiwan",
-    distance: 18,
+    area: "Jepara",
+    distance: 16,
     price: 800000,
     type: "Campur",
     rating: 4.2,
@@ -203,7 +203,10 @@ listings.addEventListener("click", (event) => {
   if (item) openDetail(item);
 });
 
-document.querySelector("[data-demo-detail]").addEventListener("click", () => openDetail(kosList[0]));
+document.querySelector("[data-demo-detail]").addEventListener("click", () => {
+  const top = [...kosList].sort((a, b) => b.rating - a.rating)[0];
+  openDetail(top);
+});
 document.querySelector("[data-close]").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
