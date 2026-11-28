@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="KostKampus membantu mahasiswa mencari kos dekat kampus tanpa tanya-tanya terus." />
+  <title>KostKampus — Cari Kos Dekat Kampus Tanpa Ribet</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#beranda"><span class="brand-mark">K</span><span>KostKampus</span></a>
+    <nav aria-label="Navigasi utama">
+      <a href="#daftar">Daftar Kos</a>
+      <a href="#cara">Cara Kerja</a>
+      <a class="nav-cta" href="#daftar">Cari Sekarang</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="beranda">
+      <div class="hero-copy">
+        <span class="badge">Tugas Project · Kelompok 6 Kecerdasan Buatan</span>
+        <h1>Cari kos dekat kampus, <em>tanpa tanya-tanya terus.</em></h1>
+        <p class="lead">
+          Informasi kos sering tersebar di grup WhatsApp, status, dan kata-kata teman.
+          KostKampus mengumpulkannya di satu tempat supaya mahasiswa bisa membandingkan
+          harga, jarak, dan fasilitas sebelum memutuskan.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#daftar">Lihat kos tersedia</a>
+          <a class="btn btn-ghost" href="#cara">Bagaimana cara kerjanya?</a>
+        </div>
+        <div class="trust-row" aria-label="Ringkasan pencarian">
+          <div><strong>8</strong><span>data kos contoh</span></div>
+          <div><strong>5</strong><span>area sekitar kampus</span></div>
+          <div><strong>3</strong><span>filter utama</span></div>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="Ilustrasi kartu kos">
+        <div class="hero-card-top">
+          <span class="pill">Terverifikasi</span>
+          <span class="rating">★ 4.8</span>
+        </div>
+        <div class="hero-illustration" aria-hidden="true">🏠</div>
+        <h2>Kos Pagar Emas</h2>
+        <p class="muted">Pogung · 7 menit ke kampus</p>
+        <ul class="mini-facts">
+          <li>Wi-Fi</li><li>AC</li><li>Laundry</li>
+        </ul>
+        <div class="hero-card-bottom">
+          <span>Rp1.250.000<span class="per">/bulan</span></span>
+          <button class="link-btn" type="button" data-demo-detail>Lihat detail →</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="catalog" id="daftar">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">CARI KOS</span>
+          <h2>Temukan tempat tinggal yang cocok</h2>
+          <p>Geser slider budget, pilih area, dan centang fasilitas yang wajib ada.</p>
+        </div>
+        <p class="disclaimer">Data di bawah adalah <strong>contoh untuk keperluan tugas</strong>, bukan iklan kos nyata.</p>
+      </div>
+
+      <form class="filters" id="filterForm">
+        <label class="field field-search">
+          <span>Cari nama atau area</span>
+          <input type="search" id="keyword" placeholder="Contoh: Pogung, putri, dekat kampus" autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span>Area</span>
+          <select id="area">
+            <option value="">Semua area</option>
+            <option value="Pogung">Pogung</option>
+            <option value="Sinduadi">Sinduadi</option>
+            <option value="Malangjiwan">Malangjiwan</option>
+            <option value="Tembalang">Tembalang</option>
+            <option value="Bantul">Bantul</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Budget maksimal</span>
+          <input type="range" id="budget" min="500000" max="2500000" step="50000" value="2500000" />
+          <output id="budgetValue" for="budget">Rp2.500.000</output>
+        </label>
+
+        <fieldset class="field field-checks">
+          <legend>Fasilitas wajib</legend>
+          <label><input type="checkbox" name="facility" value="Wi-Fi" /> Wi-Fi</label>
+          <label><input type="checkbox" name="facility" value="AC" /> AC</label>
+          <label><input type="checkbox" name="facility" value="Laundry" /> Laundry</label>
+          <label><input type="checkbox" name="facility" value="Parkir" /> Parkir</label>
+        </fieldset>
+
+        <label class="field">
+          <span>Urutkan</span>
+          <select id="sort">
+            <option value="rekomendasi">Rekomendasi</option>
+            <option value="harga">Harga termurah</option>
+            <option value="jarak">Jarak terdekat</option>
+            <option value="rating">Rating tertinggi</option>
+          </select>
+        </label>
+
+        <button class="btn btn-reset" type="reset">Reset filter</button>
+      </form>
+
+      <div class="results-head">
+        <h3 id="resultCount">Menampilkan 8 kos</h3>
+        <span class="muted">Urutan dapat diubah sesuai kebutuhan Anda</span>
+      </div>
+
+      <div class="grid" id="listings" aria-live="polite"></div>
+      <p class="empty" id="emptyState" hidden>Tidak ada kos yang cocok. Coba longgarkan filter atau naikkan budget.</p>
+    </section>
+
+    <section class="steps" id="cara">
+      <span class="eyebrow">CARA KERJA</span>
+      <h2>Tiga langkah, langsung ketemu</h2>
+      <div class="step-grid">
+        <article><span class="step-no">1</span><h3>Tentukan kebutuhan</h3><p>Isi budget, area, dan fasilitas yang tidak bisa ditawar.</p></article>
+        <article><span class="step-no">2</span><h3>Bandingkan pilihan</h3><p>Lihat jarak ke kampus, harga, dan fasilitas dalam satu tampilan.</p></article>
+        <article><span class="step-no">3</span><h3>Hubungi pemilik</h3><p>Klik detail untuk melihat kontak dan jadwal viewing.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="brand"><span class="brand-mark">K</span><span>KostKampus</span></div>
+    <p>Prototype web statis untuk tugas Kelompok 6 — mengatasi kesulitan mahasiswa mencari kos.</p>
+    <p class="muted">HTML · CSS · JavaScript · Tanpa backend</p>
+  </footer>
+
+  <dialog id="detailDialog" aria-labelledby="detailTitle">
+    <button class="dialog-close" type="button" aria-label="Tutup" data-close>×</button>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
