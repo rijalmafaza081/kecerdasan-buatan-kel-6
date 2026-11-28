@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="KostKampus membantu mahasiswa mencari kos dekat kampus tanpa tanya-tanya terus." />
   <title>KostKampus — Cari Kos Dekat Kampus Tanpa Ribet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,14 +16,17 @@
     <nav aria-label="Navigasi utama">
       <a href="#daftar">Daftar Kos</a>
       <a href="#cara">Cara Kerja</a>
-      <a class="nav-cta" href="#daftar">Cari Sekarang</a>
+      <a class="nav-cta" href="#daftar">Cari Sekarang <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main>
     <section class="hero" id="beranda">
+      <div class="hero-glow glow-a" aria-hidden="true"></div>
+      <div class="hero-glow glow-b" aria-hidden="true"></div>
+
       <div class="hero-copy">
-        <span class="badge">Tugas Project · Kelompok 6 Kecerdasan Buatan</span>
+        <span class="badge"><span class="badge-dot"></span>Tugas Project · Kelompok 6 Kecerdasan Buatan</span>
         <h1>Cari kos dekat kampus, <em>tanpa tanya-tanya terus.</em></h1>
         <p class="lead">
           Informasi kos sering tersebar di grup WhatsApp, status, dan kata-kata teman.
@@ -28,7 +34,7 @@
           harga, jarak, dan fasilitas sebelum memutuskan.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#daftar">Lihat kos tersedia</a>
+          <a class="btn btn-primary" href="#daftar">Lihat kos tersedia <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="#cara">Bagaimana cara kerjanya?</a>
         </div>
         <div class="trust-row" aria-label="Ringkasan pencarian">
@@ -40,12 +46,38 @@
 
       <aside class="hero-card" aria-label="Ilustrasi kartu kos">
         <div class="hero-card-top">
-          <span class="pill">Terverifikasi</span>
+          <span class="pill"><span aria-hidden="true">✓</span> Terverifikasi</span>
           <span class="rating">★ 4.8</span>
         </div>
-        <div class="hero-illustration" aria-hidden="true">🏠</div>
-        <h2>Kos Pagar Emas</h2>
-        <p class="muted">Pogung · 7 menit ke kampus</p>
+        <div class="hero-illustration" aria-hidden="true">
+          <svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#dbeafe" />
+                <stop offset="1" stop-color="#ccfbf1" />
+              </linearGradient>
+            </defs>
+            <rect width="320" height="160" rx="18" fill="url(#sky)" />
+            <circle cx="264" cy="34" r="15" fill="#fbbf24" opacity="0.9" />
+            <path d="M0 128 Q80 100 160 130 T320 124 V160 H0Z" fill="#a7f3d0" opacity="0.75" />
+            <rect x="18" y="72" width="72" height="58" rx="6" fill="#ffffff" opacity="0.92" />
+            <path d="M14 74 L54 48 L94 74Z" fill="#3b6cf6" />
+            <rect x="32" y="86" width="12" height="14" rx="2" fill="#bfdbfe" />
+            <rect x="56" y="86" width="12" height="14" rx="2" fill="#bfdbfe" />
+            <rect x="130" y="66" width="110" height="64" rx="8" fill="#ffffff" />
+            <path d="M122 68 L185 28 L248 68Z" fill="#14b8a6" />
+            <rect x="148" y="84" width="28" height="26" rx="4" fill="#bfdbfe" />
+            <rect x="194" y="84" width="28" height="26" rx="4" fill="#bfdbfe" />
+            <rect x="172" y="100" width="26" height="30" rx="4" fill="#3b6cf6" />
+            <circle cx="192" cy="115" r="2" fill="#ffffff" />
+            <path d="M185 132 V152" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 8" />
+          </svg>
+        </div>
+        <div class="hero-card-title">
+          <h2>Kos Pagar Emas</h2>
+          <span class="hero-card-tag">Pilihan teratas</span>
+        </div>
+        <p class="muted location-line"><span aria-hidden="true">📍</span> Pogung · 7 menit ke kampus</p>
         <ul class="mini-facts">
           <li>Wi-Fi</li><li>AC</li><li>Laundry</li>
         </ul>
@@ -64,6 +96,14 @@
           <p>Geser slider budget, pilih area, dan centang fasilitas yang wajib ada.</p>
         </div>
         <p class="disclaimer">Data di bawah adalah <strong>contoh untuk keperluan tugas</strong>, bukan iklan kos nyata.</p>
+      </div>
+
+      <div class="filter-intro">
+        <span class="filter-icon" aria-hidden="true">⚙️</span>
+        <div>
+          <strong>Atur pencarian Anda</strong>
+          <small>Hasil berubah langsung saat filter diubah</small>
+        </div>
       </div>
 
       <form class="filters" id="filterForm">
@@ -124,17 +164,19 @@
       <span class="eyebrow">CARA KERJA</span>
       <h2>Tiga langkah, langsung ketemu</h2>
       <div class="step-grid">
-        <article><span class="step-no">1</span><h3>Tentukan kebutuhan</h3><p>Isi budget, area, dan fasilitas yang tidak bisa ditawar.</p></article>
-        <article><span class="step-no">2</span><h3>Bandingkan pilihan</h3><p>Lihat jarak ke kampus, harga, dan fasilitas dalam satu tampilan.</p></article>
-        <article><span class="step-no">3</span><h3>Hubungi pemilik</h3><p>Klik detail untuk melihat kontak dan jadwal viewing.</p></article>
+        <article><span class="step-no">1</span><span class="step-icon" aria-hidden="true">🎯</span><h3>Tentukan kebutuhan</h3><p>Isi budget, area, dan fasilitas yang tidak bisa ditawar.</p></article>
+        <article><span class="step-no">2</span><span class="step-icon" aria-hidden="true">🔍</span><h3>Bandingkan pilihan</h3><p>Lihat jarak ke kampus, harga, dan fasilitas dalam satu tampilan.</p></article>
+        <article><span class="step-no">3</span><span class="step-icon" aria-hidden="true">📞</span><h3>Hubungi pemilik</h3><p>Klik detail untuk melihat kontak dan jadwal viewing.</p></article>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="brand"><span class="brand-mark">K</span><span>KostKampus</span></div>
-    <p>Prototype web statis untuk tugas Kelompok 6 — mengatasi kesulitan mahasiswa mencari kos.</p>
-    <p class="muted">HTML · CSS · JavaScript · Tanpa backend</p>
+    <div class="footer-top">
+      <div class="brand"><span class="brand-mark">K</span><span>KostKampus</span></div>
+      <p>Prototype web statis untuk tugas Kelompok 6 — mengatasi kesulitan mahasiswa mencari kos.</p>
+    </div>
+    <p class="muted">HTML · CSS · JavaScript · Tanpa backend · Data bersifat contoh</p>
   </footer>
 
   <dialog id="detailDialog" aria-labelledby="detailTitle">

@@ -152,8 +152,9 @@ function cardTemplate(item) {
     <article class="card">
       <div class="card-head">
         <h4>${escapeHtml(item.name)}</h4>
-        <span class="card-type">${escapeHtml(item.type)}</span>
+        <span class="card-type type-${item.type.toLowerCase()}">${escapeHtml(item.type)}</span>
       </div>
+      ${item.rating >= 4.8 ? '<span class="card-badge">★ Pilihan teratas</span>' : ""}
       <p class="card-loc">📍 ${escapeHtml(item.area)} · ${item.distance} menit ke kampus · ★ ${item.rating}</p>
       <div class="tags">${item.facilities.map((f) => `<span>${escapeHtml(f)}</span>`).join("")}</div>
       <div class="card-foot">
