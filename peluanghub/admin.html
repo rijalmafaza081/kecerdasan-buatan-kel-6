@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Admin — PeluangHub</title>
+    <meta name="description" content="Kelola peluang, usulan pembaca, dan sumber resmi PeluangHub." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body class="admin-body">
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span class="brand-name">Peluang<span>Hub</span></span>
+        </a>
+        <nav class="site-nav admin-nav" aria-label="Navigasi admin">
+          <a href="/">← Lihat situs</a>
+        </nav>
+        <div class="nav-actions">
+          <span class="admin-user" id="adminUser" hidden></span>
+          <button class="btn btn-small btn-outline" id="logoutBtn" type="button" hidden>Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <section class="auth-card" id="authCard">
+        <span class="section-kicker">Area terbatas</span>
+        <h1>Masuk panel admin</h1>
+        <p>Kelola data peluang, tinjau usulan pembaca, dan pantau sumber resmi.</p>
+        <form id="loginForm" class="auth-form">
+          <label>
+            <span>Username</span>
+            <input name="username" type="text" autocomplete="username" required value="" />
+          </label>
+          <label>
+            <span>Password</span>
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <p class="form-error" id="loginError" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit">Masuk</button>
+        </form>
+        <p class="auth-hint">Default: <code>admin</code> / <code>semarang2026</code>. Ganti lewat variabel lingkungan <code>ADMIN_USER</code> dan <code>ADMIN_PASSWORD</code>.</p>
+      </section>
+
+      <section class="admin-dashboard" id="dashboard" hidden>
+        <div class="admin-heading">
+          <div>
+            <span class="section-kicker">Dashboard</span>
+            <h1>Kelola informasi peluang</h1>
+          </div>
+          <button class="btn btn-primary" type="button" id="showAddForm">+ Tambah peluang</button>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card"><span>Total peluang</span><strong id="dashTotal">0</strong></article>
+          <article class="stat-card"><span>Terverifikasi</span><strong id="dashVerified">0</strong></article>
+          <article class="stat-card"><span>Usulan menunggu</span><strong id="dashPending">0</strong></article>
+          <article class="stat-card"><span>Sumber resmi</span><strong id="dashSources">0</strong></article>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Bagian admin">
+          <button class="tab is-active" type="button" data-tab="opportunities" role="tab" aria-selected="true">Peluang</button>
+          <button class="tab" type="button" data-tab="suggestions" role="tab" aria-selected="false">Usulan <span class="tab-count" id="suggestionCount">0</span></button>
+          <button class="tab" type="button" data-tab="sources" role="tab" aria-selected="false">Sumber</button>
+        </div>
+
+        <div class="tab-panel" id="panel-opportunities">
+          <form class="editor-form" id="editorForm" hidden>
+            <div class="editor-head">
+              <h2 id="editorTitle">Tambah peluang</h2>
+              <button class="link-btn" type="button" id="cancelEdit">Batal</button>
+            </div>
+            <div class="form-grid-admin">
+              <label class="span-2"><span>Judul *</span><input name="title" type="text" maxlength="160" required /></label>
+              <label><span>Kategori *</span><select name="category" required><option>Magang</option><option>Lomba</option><option>Beasiswa</option></select></label>
+              <label><span>Lokasi *</span><input name="location" type="text" maxlength="100" required placeholder="Semarang / Nasional / Online" /></label>
+              <label><span>Penyelenggara *</span><input name="organizer" type="text" maxlength="160" required /></label>
+              <label><span>Mode</span><input name="mode" type="text" maxlength="60" placeholder="Onsite / Hybrid / Online" /></label>
+              <label><span>Deadline</span><input name="deadline" type="date" /></label>
+              <label><span>Sumber *</span><input name="source" type="text" maxlength="160" required /></label>
+              <label class="span-2"><span>Tautan sumber</span><input name="sourceUrl" type="url" placeholder="https://..." /></label>
+              <label><span>Tags (pisah koma)</span><input name="tags" type="text" placeholder="Magang, Semarang, UMK" /></label>
+              <label class="check-label"><input name="verified" type="checkbox" /><span>Tautan sudah diverifikasi</span></label>
+              <label class="span-2"><span>Deskripsi *</span><textarea name="description" rows="3" maxlength="1000" required></textarea></label>
+            </div>
+            <p class="form-error" id="editorError" role="alert" hidden></p>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Simpan peluang</button></div>
+          </form>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Judul</th><th>Kategori</th><th>Lokasi</th><th>Deadline</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="opportunityRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-suggestions" hidden>
+          <div id="suggestionList" class="suggestion-list"></div>
+        </div>
+
+        <div class="tab-panel" id="panel-sources" hidden>
+          <div id="sourceList" class="source-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="adminToast" role="status" aria-live="polite" hidden></div>
+    <script src="admin.js"></script>
+  </body>
+</html>

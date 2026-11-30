@@ -1,0 +1,8 @@
+# Database dibuat otomatis saat server pertama dijalankan
+data/
+*.db
+
+# Log & file sistem
+npm-debug.log*
+.DS_Store
+Thumbs.db

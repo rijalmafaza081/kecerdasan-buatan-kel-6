@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PeluangHub — Info Magang, Lomba & Beasiswa Mahasiswa</title>
+    <meta
+      name="description"
+      content="Temukan informasi magang, lomba, dan beasiswa untuk mahasiswa di Semarang dan sekitarnya dalam satu tempat."
+    />
+    <meta name="theme-color" content="#0f766e" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230f766e'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lewati ke konten</a>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="#beranda" aria-label="PeluangHub beranda">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span class="brand-name">Peluang<span>Hub</span></span>
+        </a>
+
+        <button
+          class="nav-toggle icon-btn"
+          id="navToggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="siteNav"
+          aria-label="Buka menu"
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+          <a href="#jelajahi">Jelajahi</a>
+          <a href="#sumber">Sumber resmi</a>
+          <a href="#cara">Cara pakai</a>
+          <a href="#tentang">Tentang</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema">
+            <span id="themeIcon" aria-hidden="true">☾</span>
+          </button>
+          <button class="btn btn-small btn-primary" type="button" data-open-add>Usulkan info</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="beranda">
+        <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+        <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">Info peluang mahasiswa · Semarang &amp; sekitarnya</span>
+            <h1>Satu tempat untuk <span>magang, lomba, dan beasiswa.</span></h1>
+            <p class="hero-lead">
+              Informasi yang biasanya tersebar di banyak kanal, kini dikumpulkan supaya kamu
+              tidak kehabisan waktu hanya untuk mencari tahu.
+            </p>
+
+            <form class="hero-search" id="heroSearch" role="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input
+                id="heroSearchInput"
+                type="search"
+                placeholder="Cari: magang UX, lomba essay, beasiswa KIP..."
+                aria-label="Cari peluang dari beranda"
+              />
+              <button type="submit">Cari</button>
+            </form>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#jelajahi">
+                Lihat semua peluang
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              </a>
+              <button class="btn btn-outline-light" type="button" data-open-add>Usulkan info</button>
+            </div>
+
+            <dl class="hero-stats">
+              <div>
+                <dt>Peluang</dt>
+                <dd id="statTotal">0</dd>
+              </div>
+              <div>
+                <dt>Di Semarang</dt>
+                <dd id="statSemarang">0</dd>
+              </div>
+              <div>
+                <dt>Sumber</dt>
+                <dd id="statSumber">0</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="visual-orbit"></div>
+            <article class="visual-card visual-card-one">
+              <span class="mini-badge mini-magang">MAGANG</span>
+              <strong>Product Designer Intern</strong>
+              <small>Semarang · Hybrid</small>
+              <div class="mini-progress"><i style="width: 72%"></i></div>
+            </article>
+            <article class="visual-card visual-card-two">
+              <span class="mini-badge mini-lomba">LOMBA</span>
+              <strong>Hackathon Smart City</strong>
+              <small>Deadline 12 Des 2026</small>
+            </article>
+            <article class="visual-card visual-card-three">
+              <span class="mini-badge mini-beasiswa">BEASISWA</span>
+              <strong>Beasiswa Pendidikan Indonesia</strong>
+              <small>Nasional · S1/D4</small>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="jelajahi">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Jelajahi peluang</span>
+              <h2>Cari yang paling pas buat kamu</h2>
+            </div>
+            <p>
+              Gunakan filter untuk mempersempit hasil. Klik kartu untuk melihat detail,
+              atau simpan supaya mudah ditemukan lagi.
+            </p>
+          </div>
+
+          <div class="toolbar">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input id="searchInput" type="search" placeholder="Cari judul, penyelenggara, atau tag..." aria-label="Cari peluang" />
+            </label>
+
+            <div class="chip-group" id="categoryFilters" role="group" aria-label="Filter kategori">
+              <button class="chip is-active" type="button" data-category="Semua">Semua</button>
+              <button class="chip" type="button" data-category="Magang">Magang</button>
+              <button class="chip" type="button" data-category="Lomba">Lomba</button>
+              <button class="chip" type="button" data-category="Beasiswa">Beasiswa</button>
+            </div>
+
+            <div class="toolbar-row">
+              <label class="select-wrap">
+                <span>Lokasi</span>
+                <select id="locationFilter" aria-label="Filter lokasi">
+                  <option value="Semua">Semua lokasi</option>
+                  <option value="Semarang">Semarang</option>
+                  <option value="Jawa Tengah">Jawa Tengah</option>
+                  <option value="Nasional">Nasional</option>
+                  <option value="Online">Online</option>
+                </select>
+              </label>
+
+              <label class="select-wrap">
+                <span>Status</span>
+                <select id="statusFilter" aria-label="Filter status">
+                  <option value="Semua">Semua status</option>
+                  <option value="buka">Masih dibuka</option>
+                  <option value="segera">Segera ditutup</option>
+                  <option value="ditutup">Sudah berakhir</option>
+                </select>
+              </label>
+
+              <label class="select-wrap">
+                <span>Urutkan</span>
+                <select id="sortFilter" aria-label="Urutkan peluang">
+                  <option value="deadline">Deadline terdekat</option>
+                  <option value="terbaru">Info terbaru</option>
+                  <option value="nama">Nama A–Z</option>
+                </select>
+              </label>
+
+              <label class="check-wrap">
+                <input id="savedOnly" type="checkbox" />
+                <span>Hanya tersimpan</span>
+              </label>
+
+              <button class="link-btn" id="resetFilter" type="button">Reset filter</button>
+            </div>
+          </div>
+
+          <p class="result-info" id="resultInfo" aria-live="polite"></p>
+          <div class="card-grid" id="cardGrid"></div>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-icon" aria-hidden="true">⌕</div>
+            <h3>Belum ada peluang yang cocok</h3>
+            <p>Coba kata kunci lain atau reset filter untuk melihat semua informasi.</p>
+            <button class="btn btn-primary" type="button" id="emptyReset">Reset filter</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="sumber">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Sumber resmi</span>
+              <h2>Tempat yang perlu kamu pantau</h2>
+            </div>
+            <p>
+              Selalu cek kembali ke kanal resmi sebelum mendaftar. Kuota, syarat, dan
+              tanggal bisa berubah tanpa pemberitahuan di portal pihak ketiga.
+            </p>
+          </div>
+
+          <div class="source-grid" id="sourceGrid"></div>
+
+          <p class="disclaimer" id="tentang">
+            <strong>Catatan penting:</strong> seluruh tautan di halaman ini berasal dari portal
+            resmi yang telah dicek. Namun kuota, syarat, dan jadwal dapat berubah kapan saja.
+            Selalu verifikasi kembali ke sumber resmi sebelum mendaftar. Entri berlabel
+            <em>Arsip</em> sudah lewat masa pendaftarannya dan ditampilkan sebagai referensi.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="cara">
+        <div class="container">
+          <div class="section-head center">
+            <div>
+              <span class="section-kicker">Cara pakai</span>
+              <h2>Tiga langkah saja</h2>
+            </div>
+          </div>
+
+          <div class="step-grid">
+            <article class="step-card">
+              <span class="step-number">01</span>
+              <h3>Cari</h3>
+              <p>Ketik kata kunci atau pilih kategori magang, lomba, dan beasiswa.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-number">02</span>
+              <h3>Cek detail</h3>
+              <p>Baca syarat, lokasi, dan deadline. Simpan yang kamu minati.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-number">03</span>
+              <h3>Daftar di sumber resmi</h3>
+              <p>Klik tautan sumber untuk pendaftaran dan informasi terbaru.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta-band">
+        <div class="container cta-inner">
+          <div>
+            <span class="section-kicker">Bantu temanmu</span>
+            <h2>Tahu info peluang yang belum ada di sini?</h2>
+            <p>Bagikan agar mahasiswa lain di Semarang juga bisa ikut.</p>
+          </div>
+          <button class="btn btn-light" type="button" data-open-add>Usulkan informasi</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <a class="brand footer-brand" href="#beranda">
+            <span class="brand-mark" aria-hidden="true">P</span>
+            <span class="brand-name">Peluang<span>Hub</span></span>
+          </a>
+          <p>Dibuat untuk memudahkan mahasiswa menemukan peluang di sekitar kampus.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#jelajahi">Jelajahi</a>
+          <a href="#sumber">Sumber resmi</a>
+          <a href="#tentang">Disclaimer</a>
+          <a href="/admin">Panel admin</a>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© 2026 PeluangHub. Data dari sumber resmi terverifikasi.</span>
+        <span>Semarang, Jawa Tengah</span>
+      </div>
+    </footer>
+
+    <div class="modal" id="detailModal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <button class="modal-close" type="button" data-close-modal aria-label="Tutup detail">×</button>
+        <div id="detailContent"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="addModal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-panel modal-panel-form" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+        <button class="modal-close" type="button" data-close-modal aria-label="Tutup formulir">×</button>
+        <span class="section-kicker">Kontribusi</span>
+        <h2 id="addTitle">Usulkan informasi peluang</h2>
+        <p class="modal-note">
+          Usulan akan masuk ke panel admin untuk ditinjau sebelum ditampilkan. Jika halaman
+          dibuka tanpa server, usulan hanya tersimpan di perangkat ini.
+        </p>
+
+        <form id="addForm" class="add-form">
+          <label>
+            <span>Judul peluang *</span>
+            <input name="title" type="text" maxlength="120" required placeholder="Contoh: Magang UI/UX di startup Semarang" />
+          </label>
+          <div class="form-row">
+            <label>
+              <span>Kategori *</span>
+              <select name="category" required>
+                <option value="Magang">Magang</option>
+                <option value="Lomba">Lomba</option>
+                <option value="Beasiswa">Beasiswa</option>
+              </select>
+            </label>
+            <label>
+              <span>Lokasi *</span>
+              <input name="location" type="text" maxlength="80" required placeholder="Semarang / Nasional / Online" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              <span>Penyelenggara *</span>
+              <input name="organizer" type="text" maxlength="100" required placeholder="Nama kampus, lembaga, atau perusahaan" />
+            </label>
+            <label>
+              <span>Deadline</span>
+              <input name="deadline" type="date" />
+            </label>
+          </div>
+          <label>
+            <span>Tautan sumber</span>
+            <input name="sourceUrl" type="url" placeholder="https://..." />
+          </label>
+          <label>
+            <span>Deskripsi singkat *</span>
+            <textarea name="description" rows="3" maxlength="400" required placeholder="Syarat umum, benefit, atau info penting lainnya"></textarea>
+          </label>
+          <div class="form-actions">
+            <button class="btn btn-outline" type="button" data-close-modal>Batal</button>
+            <button class="btn btn-primary" type="submit">Kirim usulan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
