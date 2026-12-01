@@ -448,7 +448,7 @@ function payWithSnap(token) {
         onSuccess: (result) => { applyGatewayResult(result, "paid"); reopen(); },
         onPending: (result) => { applyGatewayResult(result, "pending"); reopen(); },
         onError: () => { toast("Pembayaran Midtrans gagal, silakan coba lagi"); reopen(); },
-        onClose: () => { toast("Jendela pembayaran ditutup — cek status jika sudah bayar"); reopen(); }
+        onClose: () => { if (currentCheckout?.step !== 3) toast("Jendela pembayaran ditutup — cek status jika sudah bayar"); reopen(); }
       });
     })
     .catch((error) => {
