@@ -9,7 +9,8 @@ function setCors(res) {
 const PAYMENT_MAP = {
   bca: ["bca_va"],
   bni: ["bni_va"],
-  qris: ["qris"],
+  // Midtrans Snap memakai other_qris untuk QRIS mandiri; qris tidak tersedia di sandbox.
+  qris: ["other_qris"],
   gopay: ["gopay"],
   ovo: ["ovo"],
   card: ["credit_card"]
