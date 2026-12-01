@@ -806,3 +806,40 @@ mainNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", (
 syncCityOptions();
 render();
 initGateway();
+
+/* ---------- Visual polish: header, tombol ke atas, animasi reveal ---------- */
+const siteHeader = document.getElementById("siteHeader");
+if (siteHeader) {
+  const syncHeader = () => siteHeader.classList.toggle("scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", syncHeader, { passive: true });
+  syncHeader();
+}
+
+const toTop = document.getElementById("toTop");
+if (toTop) {
+  const syncTop = () => toTop.classList.toggle("show", window.scrollY > 600);
+  window.addEventListener("scroll", syncTop, { passive: true });
+  syncTop();
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const revealTargets = document.querySelectorAll(
+    ".section-head, .problem-card, .solution-copy, .solution-visual, .filters, .step-grid article, .payment-banner, .payment-steps article, .voice-card, .faq-list, .cta"
+  );
+  if (revealTargets.length) {
+    document.body.classList.add("reveal-ready");
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    revealTargets.forEach((target) => {
+      target.setAttribute("data-reveal", "");
+      revealObserver.observe(target);
+    });
+  }
+}
