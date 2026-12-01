@@ -558,7 +558,7 @@ function renderCheckout() {
 
   const note = c.mode === "real"
     ? `ⓘ Transaksi diproses Midtrans (${gateway.environment}). Jangan masukkan data kartu di website ini — kartu diisi di halaman aman Midtrans.`
-    : "ⓘ Simulasi untuk keperluan tugas — tidak ada transaksi uang nyata. Jangan gunakan data kartu asli.";
+    : "ⓘ Mode simulasi — tidak ada transaksi uang nyata. Jangan gunakan data kartu asli.";
   checkoutContent.innerHTML = `<h3 id="checkoutTitle">Booking &amp; pembayaran</h3>${checkoutSteps(c.step)}<p class="checkout-note">${note}</p>${body}`;
 
   if (c.step === 2 && c.mode === "real") {
@@ -763,7 +763,7 @@ addForm.addEventListener("submit", (event) => {
     facilities: data.getAll("facility"),
     theme: Math.floor(Math.random() * 6) + 1,
     contact: String(data.get("contact")).trim() || "-",
-    note: String(data.get("note")).trim() || "Data kos yang ditambahkan pengguna untuk keperluan tugas."
+    note: String(data.get("note")).trim() || "Data kos yang ditambahkan pengguna."
   };
   customKos.push(item);
   store.set(KEYS.custom, customKos);

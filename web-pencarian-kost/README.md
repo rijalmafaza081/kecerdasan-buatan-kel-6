@@ -9,8 +9,8 @@ Website tugas Kelompok 6 ini punya dua mode pembayaran:
 
 ## Link live
 
-- Website: **https://kostkampus-kel6.vercel.app**
-- Cek status gateway: **https://kostkampus-kel6.vercel.app/api/config**
+- Website: **https://kostkampus.vercel.app**
+- Cek status gateway: **https://kostkampus.vercel.app/api/config**
 
 Saat ini `enabled: false` (masih mode simulasi). Isi environment variable Midtrans di Vercel seperti pada langkah di bawah, lalu deploy ulang untuk mengaktifkan pembayaran sungguhan.
 
@@ -43,8 +43,8 @@ MIDTRANS_IS_PRODUCTION = false
 ## Setelan di Midtrans Dashboard (Sandbox)
 
 1. Settings → **Configuration** → isi **Notification URL** dengan
-   `https://kostkampus-kel6.vercel.app/api/webhook`
-2. Settings → **Configuration** → tambahkan `kostkampus-kel6.vercel.app` di **Allowed Domains** (untuk Snap popup).
+   `https://kostkampus.vercel.app/api/webhook`
+2. Settings → **Configuration** → tambahkan `kostkampus.vercel.app` di **Allowed Domains** (untuk Snap popup).
 3. Settings → **Access Keys** → salin Server Key & Client Key sandbox ke environment variable.
 4. Lakukan transaksi uji dari website. Status bisa dilihat di dashboard Midtrans.
 5. Untuk production: ganti key production, daftarkan domain, lalu set `MIDTRANS_IS_PRODUCTION=true`.
