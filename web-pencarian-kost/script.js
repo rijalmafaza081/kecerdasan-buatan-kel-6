@@ -426,20 +426,35 @@ async function startRealCheckout() {
     currentCheckout.step = 2;
     renderCheckout();
 
-    const snap = await loadSnap();
-    snap.pay(data.token, {
-      onSuccess: (result) => applyGatewayResult(result, "paid"),
-      onPending: (result) => applyGatewayResult(result, "pending"),
-      onError: (result) => {
-        currentCheckout.gatewayResult = result;
-        toast("Pembayaran Midtrans gagal, silakan coba lagi");
-      },
-      onClose: () => toast("Jendela pembayaran ditutup — cek status jika sudah bayar")
-    });
+    payWithSnap(data.token);
   } catch (error) {
     if (submit && submit.isConnected) { submit.disabled = false; submit.textContent = "Lanjut bayar →"; }
     toast(error.message || "Gagal memulai pembayaran");
   }
+}
+
+// Dialog situs memakai <dialog> (selalu di lapisan paling atas browser), sehingga popup
+// Snap akan tertutup dialog. Jadi tutup dialog dulu, buka Snap, lalu tampilkan lagi dialognya.
+function payWithSnap(token) {
+  const reopen = () => {
+    if (!currentCheckout || checkoutDialog.open) return;
+    checkoutDialog.showModal();
+    renderCheckout();
+  };
+  loadSnap()
+    .then((snap) => {
+      if (checkoutDialog.open) checkoutDialog.close();
+      snap.pay(token, {
+        onSuccess: (result) => { applyGatewayResult(result, "paid"); reopen(); },
+        onPending: (result) => { applyGatewayResult(result, "pending"); reopen(); },
+        onError: () => { toast("Pembayaran Midtrans gagal, silakan coba lagi"); reopen(); },
+        onClose: () => { toast("Jendela pembayaran ditutup — cek status jika sudah bayar"); reopen(); }
+      });
+    })
+    .catch((error) => {
+      toast(error.message || "Gagal memuat Midtrans");
+      reopen();
+    });
 }
 
 async function checkPaymentStatus() {
@@ -466,12 +481,7 @@ async function checkPaymentStatus() {
 function reopenPayment() {
   const token = currentCheckout?.snapToken;
   if (!token) { toast("Token pembayaran tidak tersedia, silakan buat pesanan baru"); return; }
-  loadSnap().then((snap) => snap.pay(token, {
-    onSuccess: (result) => applyGatewayResult(result, "paid"),
-    onPending: (result) => applyGatewayResult(result, "pending"),
-    onError: () => toast("Pembayaran Midtrans gagal, silakan coba lagi"),
-    onClose: () => toast("Jendela pembayaran ditutup")
-  })).catch((error) => toast(error.message));
+  payWithSnap(token);
 }
 
 function renderCheckout() {
@@ -506,7 +516,7 @@ function renderCheckout() {
           <h4>💳 Midtrans Checkout</h4>
           <div class="summary-row"><span>Total tagihan</span><strong>${rupiah.format(total)}</strong></div>
           <div class="summary-row"><span>ID pesanan</span><strong>${escapeHtml(c.orderId)}</strong></div>
-          <p class="muted">Jendela pembayaran Midtrans telah dibuka. Selesaikan pembayaran di sana, lalu status akan diperbarui otomatis.</p>
+          <p class="muted">Jendela pembayaran Midtrans sudah ditutup. Klik “Buka lagi pembayaran” untuk melanjutkan, atau “Cek status” jika sudah membayar.</p>
           <div class="checkout-actions">
             <button class="btn btn-ghost" type="button" data-back>← Kembali</button>
             <button class="btn btn-outline" type="button" data-reopen>Buka lagi pembayaran</button>
