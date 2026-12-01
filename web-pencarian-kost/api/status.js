@@ -22,13 +22,31 @@ export default async function handler(req, res) {
   const orderId = String(req.query?.orderId || "");
   if (!/^[A-Za-z0-9_-]{6,80}$/.test(orderId)) return res.status(400).json({ error: "ID pesanan tidak valid" });
 
-  const base = process.env.MIDTRANS_IS_PRODUCTION === "true" ? "https://app.midtrans.com" : "https://app.sandbox.midtrans.com";
+  const production = process.env.MIDTRANS_IS_PRODUCTION === "true";
+  // Endpoint status memakai host api.*, bukan app.* (app.* hanya untuk Snap).
+  const base = production ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
 
   try {
     const response = await fetch(`${base}/v2/${encodeURIComponent(orderId)}/status`, {
       headers: { Accept: "application/json", Authorization: "Basic " + Buffer.from(`${serverKey}:`).toString("base64") }
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
+
+    // Transaksi Snap baru tercatat di Core API setelah pembeli memilih metode bayar.
+    // Selama belum tercatat, anggap masih menunggu pembayaran (bukan error).
+    if (data.status_code === "404") {
+      return res.status(200).json({
+        orderId,
+        status: "pending",
+        transactionStatus: "pending",
+        paymentType: null,
+        transactionId: null,
+        grossAmount: null,
+        transactionTime: null,
+        note: "Menunggu pembayaran"
+      });
+    }
+
     if (!response.ok) {
       return res.status(400).json({ error: data.status_message || "Status transaksi tidak ditemukan" });
     }
