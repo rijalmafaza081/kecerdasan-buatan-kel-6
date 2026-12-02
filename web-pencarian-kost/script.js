@@ -14,6 +14,33 @@ const kosList = [
   { id: 12, name: "Rumah Sewa Pak Raden", city: "Kudus", area: "Jekulo", distance: 18, price: 720000, type: "Putra", rating: 4.0, reviews: 22, facilities: ["Wi-Fi", "Parkir"], theme: 6, contact: "0812-0000-1012", note: "Pilihan hemat dengan kamar sederhana dan akses motor ke mana saja." }
 ];
 
+// Foto kamar contoh (Unsplash). Bisa diganti foto asli kos nanti.
+const KOS_PHOTOS = [
+  "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&h=620&q=75",
+  "https://images.unsplash.com/photo-1560185008-b033106af5c3?auto=format&fit=crop&w=900&h=620&q=75"
+];
+
+function photoFor(item) {
+  const id = Number(item?.id);
+  if (Number.isFinite(id) && id >= 1 && id <= KOS_PHOTOS.length) return KOS_PHOTOS[id - 1];
+  const theme = Number(item?.theme) || 1;
+  return KOS_PHOTOS[(theme - 1) % KOS_PHOTOS.length];
+}
+
+function photoStyle(item) {
+  return `style="--photo:url('${photoFor(item)}')"`;
+}
+
 const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const KEYS = { favorites: "kostkampus:favorites", custom: "kostkampus:custom", orders: "kostkampus:orders" };
 
@@ -210,11 +237,11 @@ function cardTemplate(item) {
   const active = favorites.has(item.id);
   return `
     <article class="card">
-      <div class="card-banner theme-${item.theme}">
+      <div class="card-banner theme-${item.theme}" ${photoStyle(item)}>
         <span class="city-chip">📍 ${escapeHtml(item.city)}</span>
         <button class="heart ${active ? "active" : ""}" type="button" data-fav="${item.id}"
           aria-pressed="${active}" aria-label="${active ? "Hapus dari" : "Simpan ke"} favorit">${active ? "♥" : "♡"}</button>
-        <span aria-hidden="true">🏠</span>
+        <span class="verified-chip">✓ Terverifikasi</span>
       </div>
       <div class="card-body">
         <div class="card-title">
@@ -268,7 +295,7 @@ function toggleFavorite(id) {
 function openDetail(item) {
   const active = favorites.has(item.id);
   detailContent.innerHTML = `
-    <div class="detail-banner theme-${item.theme}">🏠</div>
+    <div class="detail-banner theme-${item.theme}" ${photoStyle(item)}></div>
     <h3 id="detailTitle">${escapeHtml(item.name)}</h3>
     <p class="muted">📍 ${escapeHtml(item.area)}, ${escapeHtml(item.city)} · ${escapeHtml(item.type)}</p>
     <div class="detail-price">${rupiah.format(item.price)}<small> / bulan</small></div>
