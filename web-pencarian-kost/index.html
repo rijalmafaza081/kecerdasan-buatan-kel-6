@@ -15,6 +15,7 @@
   <div class="topbar">
     <span>🏠 Kos terverifikasi di Jawa Tengah · Booking &amp; bayar online</span>
     <a href="#faq">Pusat bantuan ↗</a>
+    <a href="#pemilik">Untuk pemilik kos ↗</a>
   </div>
 
   <header class="site-header" id="siteHeader">
@@ -270,6 +271,43 @@
       </div>
     </section>
 
+    <section class="section owner" id="pemilik">
+      <div class="owner-grid">
+        <div class="owner-copy">
+          <span class="eyebrow">UNTUK PEMILIK KOS</span>
+          <h2>Punya kos? Bikin calon penyewa langsung yakin.</h2>
+          <p>Kos yang terverifikasi tampil dengan badge khusus, foto yang rapi, dan informasi yang jelas — lebih dipercaya dan lebih sering dibuka.</p>
+          <ul class="check-list">
+            <li><span>✓</span> Badge “Terverifikasi” di kartu dan halaman detail</li>
+            <li><span>✓</span> Data dirapikan: foto, harga, fasilitas, dan jarak</li>
+            <li><span>✓</span> Prioritas tampil di hasil pencarian</li>
+            <li><span>✓</span> Tanpa biaya selama masa uji coba kampus</li>
+          </ul>
+          <button class="btn btn-primary btn-lg" id="ownerBtn" type="button">Ajukan verifikasi kos <span aria-hidden="true">→</span></button>
+          <p class="owner-note">Mode demo: pengajuan disimpan di perangkat ini dan tidak dikirim ke server.</p>
+        </div>
+        <div class="owner-visual">
+          <article class="owner-preview">
+            <div class="owner-preview-photo" style="--photo:url('https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=720&h=460&q=75')">
+              <span class="owner-preview-badge">✓ Terverifikasi</span>
+            </div>
+            <div class="owner-preview-body">
+              <strong>Kos Bintang Timur</strong>
+              <small>Semarang · Tembalang · 3 menit ke kampus</small>
+              <div class="owner-preview-foot"><b>Rp1.750.000<small>/bulan</small></b><span>★ 4.9 · 128 ulasan</span></div>
+            </div>
+          </article>
+          <div class="owner-float owner-float-1"><span>✓</span> Data dicek tim</div>
+          <div class="owner-float owner-float-2"><span>📷</span> Foto kamar rapi</div>
+        </div>
+      </div>
+      <div class="owner-steps">
+        <article><span>1</span><div><strong>Kirim data &amp; foto</strong><small>Isi formulir singkat dan lampirkan tautan foto kamar.</small></div></article>
+        <article><span>2</span><div><strong>Dicek tim kami</strong><small>Harga, fasilitas, dan jarak dipastikan sesuai.</small></div></article>
+        <article><span>3</span><div><strong>Badge aktif</strong><small>Kos tampil lebih dipercaya dan diprioritaskan.</small></div></article>
+      </div>
+    </section>
+
     <section class="section faq" id="faq">
       <div class="section-head">
         <span class="eyebrow">PERTANYAAN UMUM</span>
@@ -299,7 +337,7 @@
         <a class="brand" href="#beranda"><span class="brand-mark">K</span><span class="brand-text">Kost<span>Kampus</span></span></a>
         <p>KostKampus membantu mahasiswa menemukan kos yang nyaman di Jawa Tengah, lengkap dengan harga, jarak, fasilitas, dan pembayaran online.</p>
       </div>
-      <div class="footer-col"><h4>Navigasi</h4><a href="#masalah">Kenapa Kami</a><a href="#solusi">Keunggulan</a><a href="#daftar">Daftar Kos</a><a href="#faq">FAQ</a></div>
+      <div class="footer-col"><h4>Navigasi</h4><a href="#masalah">Kenapa Kami</a><a href="#solusi">Keunggulan</a><a href="#daftar">Daftar Kos</a><a href="#pemilik">Untuk Pemilik</a><a href="#faq">FAQ</a></div>
       <div class="footer-col"><h4>Kota Populer</h4><span>Semarang</span><span>Surakarta</span><span>Salatiga</span><span>Kudus</span></div>
       <div class="footer-col"><h4>Tentang</h4><a href="#cara">Cara booking</a><span>Pembayaran via Midtrans</span><span>Booking online 24 jam</span></div>
     </div>
@@ -333,6 +371,26 @@
     </form>
   </dialog>
 
+  <dialog id="ownerDialog" aria-labelledby="ownerTitle">
+    <button class="dialog-close" type="button" data-close-owner aria-label="Tutup">×</button>
+    <h3 id="ownerTitle">Ajukan verifikasi kos</h3>
+    <p class="muted">Isi data singkat. Tim akan menghubungi Anda untuk pengecekan.</p>
+    <form id="ownerForm">
+      <div class="form-row">
+        <label>Nama pemilik<input name="ownerName" required placeholder="Nama Anda" /></label>
+        <label>Nama kos<input name="kosName" required placeholder="Contoh: Kos Melati 3" /></label>
+      </div>
+      <div class="form-row">
+        <label>Kota<input name="city" required placeholder="Semarang" /></label>
+        <label>WhatsApp<input name="phone" required inputmode="tel" placeholder="0812-xxxx-xxxx" /></label>
+      </div>
+      <label>Tautan foto kamar (opsional)<input name="photo" type="url" placeholder="https://..." /></label>
+      <label>Catatan<textarea name="note" rows="3" placeholder="Fasilitas, harga, atau info lain..."></textarea></label>
+      <label class="owner-consent"><input type="checkbox" name="consent" required /> Saya bersedia dihubungi untuk proses verifikasi.</label>
+      <button class="btn btn-primary" type="submit">Kirim pengajuan</button>
+    </form>
+  </dialog>
+
   <dialog id="checkoutDialog" aria-labelledby="checkoutTitle">
     <button class="dialog-close" type="button" data-close-checkout aria-label="Tutup">×</button>
     <div id="checkoutContent"></div>
@@ -342,6 +400,13 @@
     <button class="dialog-close" type="button" data-close-orders aria-label="Tutup">×</button>
     <div id="ordersContent"></div>
   </dialog>
+
+  <div class="mobile-cta" id="mobileCta" aria-label="Aksi cepat">
+    <a class="mobile-cta-wa" href="https://wa.me/6281200001001?text=Halo%20KostKampus%2C%20saya%20mau%20tanya%20soal%20kos%20di%20Jawa%20Tengah." target="_blank" rel="noopener">
+      <span aria-hidden="true">💬</span> WhatsApp
+    </a>
+    <a class="btn btn-primary" href="#daftar">Cari &amp; booking <span aria-hidden="true">→</span></a>
+  </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
   <button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas">↑</button>

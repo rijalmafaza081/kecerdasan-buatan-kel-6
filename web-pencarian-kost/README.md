@@ -12,7 +12,23 @@ Website tugas Kelompok 6 ini punya dua mode pembayaran:
 - Website: **https://kostkampus.vercel.app**
 - Cek status gateway: **https://kostkampus.vercel.app/api/config**
 
-Saat ini `enabled: false` (masih mode simulasi). Isi environment variable Midtrans di Vercel seperti pada langkah di bawah, lalu deploy ulang untuk mengaktifkan pembayaran sungguhan.
+Saat ini gateway **aktif dalam mode sandbox** (`enabled: true`, `environment: sandbox`). Pembayaran tetap uji coba — tidak ada uang nyata yang ditarik.
+
+## Mengganti foto kamar contoh
+
+Foto kamar saat ini memakai gambar contoh dari Unsplash agar tampilan langsung terasa seperti kos sungguhan. Ganti dengan foto asli tanpa mengubah logika lain:
+
+1. Simpan foto ke folder `web-pencarian-kost/assets/` (buat folder jika belum ada), misalnya `assets/kos-1.jpg`.
+2. Buka `script.js`, cari daftar `KOS_PHOTOS`, lalu ganti URL Unsplash dengan path lokal:
+   ```js
+   const KOS_PHOTOS = [
+     "assets/kos-1.jpg",
+     "assets/kos-2.jpg",
+     // ...
+   ];
+   ```
+3. Foto juga dipakai di beberapa tempat di `index.html` (kartu showcase, mockup HP, dan preview pemilik). Ganti `--photo:url('...')` pada elemen tersebut dengan file yang sama.
+4. Deploy ulang. Setelah foto asli dipakai, hapus keterangan "Foto contoh: Unsplash" di footer.
 
 ## Struktur API
 

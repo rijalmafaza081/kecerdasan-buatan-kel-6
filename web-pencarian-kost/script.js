@@ -14,7 +14,8 @@ const kosList = [
   { id: 12, name: "Rumah Sewa Pak Raden", city: "Kudus", area: "Jekulo", distance: 18, price: 720000, type: "Putra", rating: 4.0, reviews: 22, facilities: ["Wi-Fi", "Parkir"], theme: 6, contact: "0812-0000-1012", note: "Pilihan hemat dengan kamar sederhana dan akses motor ke mana saja." }
 ];
 
-// Foto kamar contoh (Unsplash). Bisa diganti foto asli kos nanti.
+// Foto kamar contoh (Unsplash) — ganti dengan foto asli dengan menyimpan file
+// di folder `assets/` lalu ubah daftar ini, contoh: "assets/kos-1.jpg".
 const KOS_PHOTOS = [
   "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&h=620&q=75",
   "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&h=620&q=75",
@@ -42,7 +43,7 @@ function photoStyle(item) {
 }
 
 const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
-const KEYS = { favorites: "kostkampus:favorites", custom: "kostkampus:custom", orders: "kostkampus:orders" };
+const KEYS = { favorites: "kostkampus:favorites", custom: "kostkampus:custom", orders: "kostkampus:orders", owners: "kostkampus:owners" };
 
 const store = {
   get(key, fallback) {
@@ -85,6 +86,9 @@ const checkoutDialog = el("checkoutDialog");
 const checkoutContent = el("checkoutContent");
 const ordersDialog = el("ordersDialog");
 const ordersContent = el("ordersContent");
+const ownerDialog = el("ownerDialog");
+const ownerForm = el("ownerForm");
+const mobileCta = el("mobileCta");
 
 const PAYMENT_METHODS = [
   { id: "bca", icon: "🏦", name: "Virtual Account BCA", desc: "Transfer via rekening virtual" },
@@ -297,6 +301,7 @@ function openDetail(item) {
   detailContent.innerHTML = `
     <div class="detail-banner theme-${item.theme}" ${photoStyle(item)}></div>
     <h3 id="detailTitle">${escapeHtml(item.name)}</h3>
+    <span class="verified-inline">✓ Terverifikasi</span>
     <p class="muted">📍 ${escapeHtml(item.area)}, ${escapeHtml(item.city)} · ${escapeHtml(item.type)}</p>
     <div class="detail-price">${rupiah.format(item.price)}<small> / bulan</small></div>
     <div class="detail-grid">
@@ -811,11 +816,36 @@ addForm.addEventListener("submit", (event) => {
   toast(`"${name}" berhasil ditambahkan`);
 });
 
+// Pengajuan verifikasi pemilik kos (mode demo: disimpan di perangkat).
+const ownerBtn = el("ownerBtn");
+if (ownerBtn && ownerDialog && ownerForm) {
+  ownerBtn.addEventListener("click", () => ownerDialog.showModal());
+  ownerForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(ownerForm);
+    const list = store.get(KEYS.owners, []);
+    list.push({
+      ownerName: String(data.get("ownerName") || "").trim(),
+      kosName: String(data.get("kosName") || "").trim(),
+      city: String(data.get("city") || "").trim(),
+      phone: String(data.get("phone") || "").trim(),
+      photo: String(data.get("photo") || "").trim(),
+      note: String(data.get("note") || "").trim(),
+      at: new Date().toISOString()
+    });
+    store.set(KEYS.owners, list);
+    ownerForm.reset();
+    ownerDialog.close();
+    toast("Pengajuan diterima. Tim akan menghubungi Anda.");
+  });
+}
+
 document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => detailDialog.close()));
 document.querySelectorAll("[data-close-add]").forEach((button) => button.addEventListener("click", () => addDialog.close()));
 document.querySelectorAll("[data-close-checkout]").forEach((button) => button.addEventListener("click", () => checkoutDialog.close()));
 document.querySelectorAll("[data-close-orders]").forEach((button) => button.addEventListener("click", () => ordersDialog.close()));
-[detailDialog, addDialog, checkoutDialog, ordersDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
+document.querySelectorAll("[data-close-owner]").forEach((button) => button.addEventListener("click", () => ownerDialog.close()));
+[detailDialog, addDialog, checkoutDialog, ordersDialog, ownerDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 }));
 
@@ -850,9 +880,20 @@ if (toTop) {
   toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
 
+// CTA bawah untuk HP: muncul setelah pengguna mulai menjelajah.
+if (mobileCta) {
+  const syncMobileCta = () => mobileCta.classList.toggle("show", window.scrollY > 420);
+  window.addEventListener("scroll", syncMobileCta, { passive: true });
+  syncMobileCta();
+  mobileCta.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+    if (mainNav) mainNav.classList.remove("open");
+    if (navToggle) navToggle.setAttribute("aria-expanded", "false");
+  }));
+}
+
 if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const revealTargets = document.querySelectorAll(
-    ".section-head, .problem-card, .solution-copy, .solution-visual, .filters, .step-grid article, .payment-banner, .payment-steps article, .voice-card, .faq-list, .cta"
+    ".section-head, .problem-card, .solution-copy, .solution-visual, .filters, .step-grid article, .payment-banner, .payment-steps article, .voice-card, .owner-copy, .owner-visual, .owner-steps article, .faq-list, .cta"
   );
   if (revealTargets.length) {
     document.body.classList.add("reveal-ready");
