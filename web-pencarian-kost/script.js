@@ -870,3 +870,15 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
     });
   }
 }
+
+// Pengaman: pastikan elemen yang sudah terlewati tetap tampil walau observer meleset.
+function revealNearViewport() {
+  if (!document.body.classList.contains("reveal-ready")) return;
+  document.querySelectorAll("[data-reveal]:not(.is-visible)").forEach((target) => {
+    if (target.getBoundingClientRect().top < window.innerHeight * 0.92) target.classList.add("is-visible");
+  });
+}
+window.addEventListener("scroll", revealNearViewport, { passive: true });
+window.addEventListener("resize", revealNearViewport);
+window.addEventListener("load", revealNearViewport);
+revealNearViewport();
