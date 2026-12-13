@@ -28,15 +28,22 @@ peluanghub/
 
 ## Setup database (Neon)
 
-1. Buat akun di [neon.tech](https://neon.tech) lalu buat project/database (free tier cukup).
-2. Buka **Connection string** → pilih **Pooled connection** → salin.
-3. Salin `.env.example` jadi `.env`, isi `DATABASE_URL`:
+Cara cepat dengan Neon CLI (menautkan project + menulis kredensial):
 
-   ```env
-   DATABASE_URL=postgresql://user:pass@host/db?sslmode=require
-   ADMIN_USER=admin
-   ADMIN_PASSWORD=ganti-password-kuat
-   ```
+```bash
+neon login
+neon init -y --agent opencode --org-id <org-id> --project-id <project-id>
+```
+
+`neon init` menulis kredensial ke **`.env.local`**, membuat **`neon.ts`**, serta memasang skill & MCP. File `.env.local` dan `.neon` sudah di-`.gitignore`.
+
+Alternatif manual:
+
+1. Buat project di [neon.tech](https://neon.tech).
+2. Buka **Connect** → pilih **Pooled connection** → salin.
+3. Salin `.env.example` jadi `.env`, isi `DATABASE_URL` (plus `ADMIN_USER`/`ADMIN_PASSWORD`).
+
+> Script npm otomatis memuat `.env` lalu `.env.local` (lewat `--env-file-if-exists`), jadi variabel tidak perlu di-export manual.
 
 ## Menjalankan lokal
 
@@ -61,7 +68,7 @@ Login admin default: `admin` / `semarang2026` (bisa diganti lewat `ADMIN_USER` &
 1. Push project ini ke GitHub (sudah ada di repo `kecerdasan-buatan-kel-6`, folder `peluanghub/`).
 2. Di [vercel.com](https://vercel.com) → **Add New Project** → import repo tersebut.
 3. **Penting:** set **Root Directory** = `peluanghub`.
-4. Tambahkan **Environment Variables**:
+4. Tambahkan **Environment Variables** (file `.env.local` **tidak** ikut ter-deploy, jadi isi manual atau pakai integrasi Neon ↔ Vercel):
    - `DATABASE_URL` → connection string Neon (pooled)
    - `ADMIN_USER` → username admin
    - `ADMIN_PASSWORD` → password admin
