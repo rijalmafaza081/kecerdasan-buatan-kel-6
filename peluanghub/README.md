@@ -1,92 +1,98 @@
-# PeluangHub (Full-stack)
+# PeluangHub
 
-Portal informasi **magang, lomba, dan beasiswa** untuk mahasiswa di Semarang dan sekitarnya. Data tersimpan di **SQLite**, dengan panel admin untuk mengelola peluang dan meninjau usulan pembaca.
+Portal informasi **magang, lomba, dan beasiswa** untuk mahasiswa di Semarang dan sekitarnya. Full-stack dengan **database Postgres (Neon)** dan **panel admin**, siap deploy ke **Vercel**.
 
-## Menjalankan
+## Stack
 
-Butuh Node.js 22.5+ (direkomendasikan Node 26+) karena memakai modul bawaan `node:sqlite`. Tidak ada dependency npm yang perlu dipasang.
+- **Backend:** Node.js — API functions (`api/`), tanpa framework
+- **Database:** PostgreSQL (Neon), driver `pg`
+- **Frontend:** HTML + CSS + JavaScript vanilla
+- **Deploy:** Vercel (serverless functions + static hosting)
+
+## Struktur
+
+```
+peluanghub/
+├── api/[...path].js     # Entry serverless Vercel (catch-all /api/*)
+├── lib/
+│   ├── db.js            # Koneksi Postgres, skema, seed data awal
+│   ├── handler.js       # Semua route API (auth, CRUD, usulan)
+│   └── security.js      # Hash password & token sesi
+├── scripts/init-db.js   # Inisialisasi tabel + data awal
+├── server.js            # Server lokal (dev) — pakai handler yang sama
+├── index.html · styles.css · script.js   # Halaman publik
+├── admin.html · admin.css · admin.js     # Panel admin
+├── vercel.json
+└── .env.example
+```
+
+## Setup database (Neon)
+
+1. Buat akun di [neon.tech](https://neon.tech) lalu buat project/database (free tier cukup).
+2. Buka **Connection string** → pilih **Pooled connection** → salin.
+3. Salin `.env.example` jadi `.env`, isi `DATABASE_URL`:
+
+   ```env
+   DATABASE_URL=postgresql://user:pass@host/db?sslmode=require
+   ADMIN_USER=admin
+   ADMIN_PASSWORD=ganti-password-kuat
+   ```
+
+## Menjalankan lokal
 
 ```bash
-node server.js
+npm install
+npm run db:init   # buat tabel + data awal (8 sumber, 10 peluang)
+npm start
 ```
 
-Lalu buka:
+Buka:
 
-- Situs publik: `http://localhost:3000`
-- Panel admin: `http://localhost:3000/admin`
-- Health check: `http://localhost:3000/api/health`
+- Publik: `http://localhost:3000`
+- Admin: `http://localhost:3000/admin`
+- Health: `http://localhost:3000/api/health`
 
-Login admin default:
+Login admin default: `admin` / `semarang2026` (bisa diganti lewat `ADMIN_USER` & `ADMIN_PASSWORD` sebelum `npm run db:init`).
 
-```
-username: admin
-password: semarang2026
-```
+> Tanpa `DATABASE_URL`, halaman publik tetap tampil memakai data cadangan di browser, tetapi login admin dan penyimpanan data tidak berfungsi.
 
-Ganti kredensial lewat variabel lingkungan:
+## Deploy ke Vercel
 
-```powershell
-$env:ADMIN_USER = "adminbaru"
-$env:ADMIN_PASSWORD = "passwordkuat"
-node server.js
-```
+1. Push project ini ke GitHub (sudah ada di repo `kecerdasan-buatan-kel-6`, folder `peluanghub/`).
+2. Di [vercel.com](https://vercel.com) → **Add New Project** → import repo tersebut.
+3. **Penting:** set **Root Directory** = `peluanghub`.
+4. Tambahkan **Environment Variables**:
+   - `DATABASE_URL` → connection string Neon (pooled)
+   - `ADMIN_USER` → username admin
+   - `ADMIN_PASSWORD` → password admin
+5. **Deploy**. Setelah selesai, jalankan sekali `npm run db:init` dari komputer (dengan `DATABASE_URL` yang sama) **atau** biarkan skema dibuat otomatis saat request API pertama.
+6. Buka URL `*.vercel.app`, panel admin di `/admin`.
 
-Port bisa diubah dengan `$env:PORT = 4000`.
-
-## Fitur
-
-### Publik
-- Pencarian, filter kategori/lokasi/status, dan pengurutan deadline.
-- Detail peluang, tautan ke sumber resmi, dan penanda "Sumber resmi" untuk data terverifikasi.
-- Simpan peluang di browser (`localStorage`).
-- Kirim usulan informasi; masuk ke antrean admin (bukan langsung tampil).
-- Tema terang/gelap dan tampilan responsif.
-
-### Admin
-- Tambah, edit, dan hapus peluang.
-- Tandai peluang sebagai terverifikasi.
-- Tinjau usulan pembaca: setujui (langsung jadi peluang) atau tolak.
-- Lihat daftar sumber resmi beserta tanggal pengecekan.
-- Statistik ringkas di dashboard.
+Skema & data awal juga dibuat otomatis (idempotent) pada request API pertama, jadi deploy tetap jalan meski lupa `db:init`.
 
 ## API
 
-| Method | Endpoint | Keterangan |
-| --- | --- | --- |
-| GET | `/api/opportunities` | Daftar peluang (publik) |
-| GET | `/api/sources` | Daftar sumber resmi (publik) |
-| GET | `/api/health` | Status server |
-| POST | `/api/suggestions` | Kirim usulan (publik) |
-| POST | `/api/auth/login` | Login admin |
-| POST | `/api/auth/logout` | Logout |
-| GET | `/api/auth/me` | Cek sesi |
-| GET | `/api/suggestions` | Daftar usulan (admin) |
-| PATCH | `/api/suggestions/:id` | Setujui/tolak usulan (admin) |
-| POST | `/api/opportunities` | Tambah peluang (admin) |
-| PUT | `/api/opportunities/:id` | Edit peluang (admin) |
-| DELETE | `/api/opportunities/:id` | Hapus peluang (admin) |
+| Method | Endpoint | Akses | Keterangan |
+| --- | --- | --- | --- |
+| GET | `/api/health` | publik | Status server & konfigurasi DB |
+| GET | `/api/opportunities` | publik | Daftar peluang |
+| GET | `/api/sources` | publik | Daftar sumber resmi |
+| POST | `/api/suggestions` | publik | Kirim usulan pembaca |
+| POST | `/api/auth/login` | publik | Login admin |
+| POST | `/api/auth/logout` | publik | Logout |
+| GET | `/api/auth/me` | publik | Cek sesi |
+| GET | `/api/suggestions` | admin | Daftar usulan |
+| PATCH | `/api/suggestions/:id` | admin | Setujui / tolak usulan |
+| POST | `/api/opportunities` | admin | Tambah peluang |
+| PUT | `/api/opportunities/:id` | admin | Edit peluang |
+| DELETE | `/api/opportunities/:id` | admin | Hapus peluang |
 
-## Database
+## Sumber resmi terverifikasi (dicek 30 Nov 2026)
 
-File database dibuat otomatis di `data/peluang.db` saat server pertama kali berjalan. Tabel: `users`, `sessions`, `sources`, `opportunities`, `suggestions`.
+MagangHub Kemnaker · Disnaker Kota Semarang · Portal Karir Undip · UNNES · Kemdiktisaintek RI · Beasiswa Kemdiktisaintek · KNB Kemdiktisaintek · Bank Indonesia.
 
-Untuk mengembalikan data awal, matikan server lalu hapus `data/peluang.db`, kemudian jalankan ulang `node server.js`.
-
-## Sumber resmi yang sudah diverifikasi
-
-Dicek pada **30 November 2026** dan ditanam di tabel `sources`:
-
-1. [MagangHub Kemnaker](https://maganghub.kemnaker.go.id/) — Program Pemagangan Nasional Batch 3B 2026.
-2. [Disnaker Kota Semarang](https://disnaker.semarangkota.go.id/) — JOFEGA Semar, AYOkerjo, SIAPkerja.
-3. [Portal Karir Undip](https://undip.ac.id/karir/) — lowongan dan magang mahasiswa/alumni.
-4. [Universitas Negeri Semarang](https://unnes.ac.id/) — pengumuman, beasiswa, dan call for papers.
-5. [Kemdiktisaintek RI](https://kemdiktisaintek.go.id/) — program prioritas, termasuk Beasiswa Garuda.
-6. [Beasiswa Kemdiktisaintek](https://beasiswa.kemdiktisaintek.go.id/) — portal beasiswa kementerian.
-7. [KNB Kemdiktisaintek](https://knb.kemdiktisaintek.go.id/) — portal Kemitraan Negara Berkembang.
-8. [Bank Indonesia](https://www.bi.go.id/) — cek menu Pendidikan → Beasiswa.
-
-Data awal juga memuat entri berstatus **Arsip** (misalnya KNB 2026 dan ICCONSIST 2025) agar pengunjung bisa melihat contoh informasi lama yang sudah ditutup.
+Entri berlabel **Arsip** (mis. KNB 2026, ICCONSIST 2025) ditampilkan sebagai referensi karena periodenya sudah lewat.
 
 ## Catatan keamanan
 
-Autentikasi memakai cookie `HttpOnly` + `SameSite=Lax`, kata sandi di-hash dengan `scrypt`, dan sesi disimpan di database. Ini cocok untuk demo/intranet. Untuk produksi publik, tambahkan HTTPS, rate limiting, CSRF token, dan panel audit sebelum dipakai luas.
+Autentikasi memakai cookie `HttpOnly` + `SameSite=Lax` (otomatis `Secure` di Vercel), password di-hash `scrypt`, sesi disimpan di database. Untuk produksi publik, tambahkan rate limiting, CSRF token, dan audit log.

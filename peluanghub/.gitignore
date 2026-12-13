@@ -1,4 +1,15 @@
-# Database dibuat otomatis saat server pertama dijalankan
+# Dependency
+node_modules/
+
+# Environment & rahasia
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# Database lokal lama
 data/
 *.db
 
