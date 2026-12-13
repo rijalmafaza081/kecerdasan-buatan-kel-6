@@ -77,6 +77,16 @@ Login admin default: `admin` / `semarang2026` (bisa diganti lewat `ADMIN_USER` &
 
 Skema & data awal juga dibuat otomatis (idempotent) pada request API pertama, jadi deploy tetap jalan meski lupa `db:init`.
 
+## Deploy ke Render (alternatif tanpa serverless)
+
+1. Login [render.com](https://render.com) memakai GitHub.
+2. **New +** → **Blueprint** → pilih repo `kecerdasan-buatan-kel-6` (root repo berisi `render.yaml`).
+3. Isi env yang diminta: `DATABASE_URL` (Neon pooled), `ADMIN_PASSWORD`.
+4. **Apply** — Render menjalankan `npm install` lalu `npm start` (Node 22, free plan, Singapore).
+5. Buka `https://peluanghub.onrender.com` (sesuai nama service) dan `/admin`.
+
+Tanpa Blueprint, buat **Web Service** manual dengan Root Directory `peluanghub`, Build `npm install`, Start `npm start`.
+
 ## API
 
 | Method | Endpoint | Akses | Keterangan |

@@ -1,0 +1,9 @@
+# Jangan unggah file lokal / rahasia ke Vercel
+.env
+.env.*
+!.env.example
+.neon
+data
+node_modules
+*.db
+scripts/_*.mjs
