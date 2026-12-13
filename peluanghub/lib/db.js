@@ -267,6 +267,15 @@ async function seed() {
     [adminUsername, hashPassword(adminPassword)],
   );
 
+  // Bila ADMIN_PASSWORD diset eksplisit (mis. di dashboard hosting), jadikan
+  // sumber kebenaran: sinkronkan hash-nya agar password di env selalu berlaku.
+  if (process.env.ADMIN_PASSWORD) {
+    await query("UPDATE users SET password_hash = $1 WHERE username = $2", [
+      hashPassword(adminPassword),
+      adminUsername,
+    ]);
+  }
+
   for (const [name, url, description, verifiedAt] of SOURCES) {
     await query(
       `INSERT INTO sources (name, url, description, verified_at)
