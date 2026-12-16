@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PeluangHub — Info Magang, Lomba & Beasiswa Mahasiswa</title>
+    <title>PeluangHub - Info Magang, Lomba & Beasiswa Mahasiswa</title>
     <meta
       name="description"
       content="Temukan informasi magang, lomba, dan beasiswa untuk mahasiswa di Semarang dan sekitarnya dalam satu tempat."
@@ -47,7 +47,6 @@
           <button class="icon-btn" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema">
             <span id="themeIcon" aria-hidden="true">☾</span>
           </button>
-          <button class="btn btn-small btn-primary" type="button" data-open-add>Usulkan info</button>
         </div>
       </div>
     </header>
@@ -82,7 +81,6 @@
                 Lihat semua peluang
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
               </a>
-              <button class="btn btn-outline-light" type="button" data-open-add>Usulkan info</button>
             </div>
 
             <dl class="hero-stats">
@@ -261,7 +259,6 @@
             <h2>Tahu info peluang yang belum ada di sini?</h2>
             <p>Bagikan agar mahasiswa lain di Semarang juga bisa ikut.</p>
           </div>
-          <button class="btn btn-light" type="button" data-open-add>Usulkan informasi</button>
         </div>
       </section>
     </main>
@@ -279,7 +276,6 @@
           <a href="#jelajahi">Jelajahi</a>
           <a href="#sumber">Sumber resmi</a>
           <a href="#tentang">Disclaimer</a>
-          <a href="/admin">Panel admin</a>
         </div>
       </div>
       <div class="container footer-bottom">
@@ -295,64 +291,6 @@
         <div id="detailContent"></div>
       </div>
     </div>
-
-    <div class="modal" id="addModal" hidden>
-      <div class="modal-backdrop" data-close-modal></div>
-      <div class="modal-panel modal-panel-form" role="dialog" aria-modal="true" aria-labelledby="addTitle">
-        <button class="modal-close" type="button" data-close-modal aria-label="Tutup formulir">×</button>
-        <span class="section-kicker">Kontribusi</span>
-        <h2 id="addTitle">Usulkan informasi peluang</h2>
-        <p class="modal-note">
-          Usulan akan masuk ke panel admin untuk ditinjau sebelum ditampilkan. Jika halaman
-          dibuka tanpa server, usulan hanya tersimpan di perangkat ini.
-        </p>
-
-        <form id="addForm" class="add-form">
-          <label>
-            <span>Judul peluang *</span>
-            <input name="title" type="text" maxlength="120" required placeholder="Contoh: Magang UI/UX di startup Semarang" />
-          </label>
-          <div class="form-row">
-            <label>
-              <span>Kategori *</span>
-              <select name="category" required>
-                <option value="Magang">Magang</option>
-                <option value="Lomba">Lomba</option>
-                <option value="Beasiswa">Beasiswa</option>
-              </select>
-            </label>
-            <label>
-              <span>Lokasi *</span>
-              <input name="location" type="text" maxlength="80" required placeholder="Semarang / Nasional / Online" />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>
-              <span>Penyelenggara *</span>
-              <input name="organizer" type="text" maxlength="100" required placeholder="Nama kampus, lembaga, atau perusahaan" />
-            </label>
-            <label>
-              <span>Deadline</span>
-              <input name="deadline" type="date" />
-            </label>
-          </div>
-          <label>
-            <span>Tautan sumber</span>
-            <input name="sourceUrl" type="url" placeholder="https://..." />
-          </label>
-          <label>
-            <span>Deskripsi singkat *</span>
-            <textarea name="description" rows="3" maxlength="400" required placeholder="Syarat umum, benefit, atau info penting lainnya"></textarea>
-          </label>
-          <div class="form-actions">
-            <button class="btn btn-outline" type="button" data-close-modal>Batal</button>
-            <button class="btn btn-primary" type="submit">Kirim usulan</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
     <script src="script.js"></script>
   </body>
