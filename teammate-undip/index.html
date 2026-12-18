@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEAMMATE UNDIP</title>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script>
+const SUPABASE_URL = "https://nthixhvojglawjfkseh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_d-NaoOSGkSH7Fqk3elwDgw_8h0poi4y";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f7fb;color:#172033}
+nav{background:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #0000000a;position:sticky;top:0;z-index:10}
+.logo{font-size:24px;font-weight:bold;color:#2563eb}
+nav a{text-decoration:none;color:#334155;margin-left:22px;font-size:14px;font-weight:600}
+.hero{padding:75px 8%;background:linear-gradient(120deg,#eaf2ff,#f8fbff);text-align:center}
+.hero h1{font-size:42px;line-height:1.2}
+.hero h1 span{color:#2563eb}
+.hero p{max-width:620px;margin:18px auto;color:#64748b;line-height:1.7}
+.btn{display:inline-block;background:#2563eb;color:white;padding:13px 23px;border:0;border-radius:8px;text-decoration:none;cursor:pointer;font-weight:bold}
+.section{padding:55px 8%}
+.section h2{text-align:center;font-size:29px;margin-bottom:12px}
+.sub{text-align:center;color:#64748b;margin-bottom:30px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:white;padding:25px;border-radius:13px;box-shadow:0 3px 15px #0000000a}
+.card h3{margin:12px 0}
+.card p{font-size:14px;line-height:1.7;color:#64748b}
+.search-panel{background:white;padding:25px;border-radius:14px;box-shadow:0 3px 15px #0000000a;margin-bottom:25px}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+label{font-size:13px;font-weight:bold;display:block;margin-bottom:7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dbe1ea;border-radius:8px;background:white;margin-bottom:13px;font-size:14px}
+button{font-size:14px}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.profile{background:white;border:1px solid #e8edf5;border-radius:12px;padding:22px}
+.avatar{width:53px;height:53px;background:#dbeafe;color:#1d4ed8;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:bold}
+.profile h3{margin:12px 0 5px}
+.profile p{font-size:13px;color:#64748b;line-height:1.7}
+.tag{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:6px 9px;border-radius:20px;font-size:11px;margin:9px 3px 5px 0}
+.contact{display:inline-block;background:#16a34a;color:white;text-decoration:none;padding:10px 14px;border-radius:7px;font-size:12px;margin-top:12px}
+.project{background:white;padding:20px;border-radius:10px;margin-bottom:13px;border:1px solid #e8edf5}
+.project h3{margin-bottom:8px}
+.project p{color:#64748b;font-size:13px;line-height:1.7}
+.project button{margin-top:12px}
+.form-box{max-width:600px;margin:auto;background:white;padding:25px;border-radius:13px}
+.empty{text-align:center;color:#64748b;padding:30px;grid-column:1/-1}
+footer{text-align:center;padding:25px;background:#172033;color:white;font-size:13px}
+@media(max-width:750px){
+ nav{padding:15px 5%;flex-wrap:wrap;gap:12px}
+ nav a{margin-left:10px}
+ .hero h1{font-size:32px}
+ .cards,.results,.filters{grid-template-columns:1fr}
+ .section{padding:40px 5%}
+}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="logo">TEAMMATE.</div>
+ <div>
+  <a href="#home">Home</a>
+  <a href="#features">Fitur</a>
+  <a href="#find">Find Partner</a>
+  <a href="#projects">Project Board</a>
+  <a href="#register">Daftar</a>
+ </div>
+</nav>
+
+<section class="hero" id="home">
+ <h1>Temukan Partner Kelompok<br><span>Terbaikmu.</span></h1>
+ <p>Platform kolaborasi mahasiswa UNDIP untuk menemukan rekan kelompok berdasarkan jurusan, keahlian, minat, dan kebutuhan proyek.</p>
+ <a href="#find" class="btn">Cari Partner Sekarang →</a>
+</section>
+
+<section class="section" id="features">
+ <h2>Mengapa TEAMMATE?</h2>
+ <p class="sub">Satu platform untuk membangun kolaborasi mahasiswa UNDIP.</p>
+ <div class="cards">
+  <div class="card">
+   <div style="font-size:32px">🔎</div>
+   <h3>Find Partner</h3>
+   <p>Temukan mahasiswa berdasarkan fakultas, jurusan, semester, dan keahlian.</p>
+  </div>
+  <div class="card">
+   <div style="font-size:32px">🤝</div>
+   <h3>Smart Matching</h3>
+   <p>Dapatkan rekomendasi partner berdasarkan kesesuaian kebutuhan dan kemampuan.</p>
+  </div>
+  <div class="card">
+   <div style="font-size:32px">💡</div>
+   <h3>Build Together</h3>
+   <p>Temukan anggota untuk tugas kuliah, penelitian, lomba, dan proyek bisnis.</p>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="find">
+ <h2>Find Your Partner</h2>
+ <p class="sub">Cari mahasiswa yang sesuai dengan kebutuhan kolaborasimu.</p>
+ <div class="search-panel">
+  <div class="filters">
+   <div>
+    <label>Nama atau Keahlian</label>
+    <input id="keyword" placeholder="Contoh: desain, marketing...">
+   </div>
+   <div>
+    <label>Fakultas</label>
+    <select id="faculty">
+     <option value="">Semua Fakultas</option>
+     <option>Ekonomika dan Bisnis</option>
+     <option>Ilmu Sosial dan Ilmu Politik</option>
+     <option>Teknik</option>
+     <option>Hukum</option>
+     <option>Kedokteran</option>
+     <option>Ilmu Budaya</option>
+     <option>Peternakan dan Pertanian</option>
+     <option>Sains dan Matematika</option>
+     <option>Perikanan dan Ilmu Kelautan</option>
+     <option>Kesehatan Masyarakat</option>
+     <option>Psikologi</option>
+     <option>Vokasi</option>
+    </select>
+   </div>
+   <div>
+    <label>Semester</label>
+    <select id="semester">
+     <option value="">Semua Semester</option>
+     <option>1</option><option>3</option><option>5</option><option>7</option>
+    </select>
+   </div>
+  </div>
+  <button class="btn" onclick="searchStudents()">Cari Partner</button>
+  <button class="btn" style="background:#64748b" onclick="resetSearch()">Reset</button>
+ </div>
+ <div id="studentResults" class="results"></div>
+</section>
+
+<section class="section" id="projects">
+ <h2>Project Board</h2>
+ <p class="sub">Temukan peluang kolaborasi dan proyek mahasiswa.</p>
+ <div class="form-box" style="margin-bottom:25px">
+  <h3 style="margin-bottom:15px">Buat Pengumuman Proyek</h3>
+  <label>Nama Proyek</label>
+  <input id="projectName" placeholder="Contoh: Kompetisi Business Plan">
+  <label>Deskripsi dan Kebutuhan Anggota</label>
+  <textarea id="projectDesc" rows="3" placeholder="Jelaskan proyek dan anggota yang dibutuhkan"></textarea>
+  <label>Kontak WhatsApp (gunakan 62)</label>
+  <input id="projectPhone" placeholder="Contoh: 628123456789">
+  <button class="btn" onclick="addProject()">Publikasikan Proyek</button>
+ </div>
+ <div id="projectList"></div>
+</section>
+
+<section class="section" id="register">
+ <h2>Gabung TEAMMATE</h2>
+ <p class="sub">Buat profil agar mahasiswa lain dapat menemukanmu.</p>
+ <div class="form-box">
+  <label>Nama Lengkap</label>
+  <input id="studentName" placeholder="Nama lengkap">
+  <label>Jurusan</label>
+  <input id="major" placeholder="Contoh: Bisnis Digital">
+  <label>Fakultas</label>
+  <select id="studentFaculty">
+   <option value="">Pilih Fakultas</option>
+   <option>Ekonomika dan Bisnis</option>
+   <option>Ilmu Sosial dan Ilmu Politik</option>
+   <option>Teknik</option>
+   <option>Hukum</option>
+   <option>Kedokteran</option>
+   <option>Ilmu Budaya</option>
+   <option>Peternakan dan Pertanian</option>
+   <option>Sains dan Matematika</option>
+   <option>Perikanan dan Ilmu Kelautan</option>
+   <option>Kesehatan Masyarakat</option>
+   <option>Psikologi</option>
+   <option>Vokasi</option>
+  </select>
+  <label>Semester</label>
+  <select id="studentSemester">
+   <option value="">Pilih Semester</option>
+   <option>1</option><option>3</option><option>5</option><option>7</option>
+  </select>
+  <label>Keahlian dan Minat</label>
+  <input id="skills" placeholder="Contoh: desain, editing, marketing">
+  <label>Nomor WhatsApp (gunakan 62)</label>
+  <input id="phone" placeholder="Contoh: 628123456789">
+  <button class="btn" onclick="registerStudent()">Daftarkan Profil</button>
+  <p id="registerMessage" style="margin-top:12px"></p>
+ </div>
+</section>
+
+<footer>
+ © 2026 TEAMMATE UNDIP. Built for Student Collaboration.
+</footer>
+
+<script>
+const demoStudents=[
+ {name:"Andi Pratama",major:"Manajemen",faculty:"Ekonomika dan Bisnis",semester:"5",skills:"Marketing, Business Plan, Public Speaking",phone:"628123456789"},
+ {name:"Siti Amelia",major:"Bisnis Digital",faculty:"Ekonomika dan Bisnis",semester:"5",skills:"UI UX, Digital Marketing, Canva",phone:"628123456789"},
+ {name:"Budi Santoso",major:"Teknik Informatika",faculty:"Teknik",semester:"7",skills:"Programming, Website, Database",phone:"628123456789"},
+ {name:"Nadia Putri",major:"Ilmu Komunikasi",faculty:"Ilmu Sosial dan Ilmu Politik",semester:"5",skills:"Content Creator, Editing, Public Speaking",phone:"628123456789"},
+ {name:"Rizky Saputra",major:"Akuntansi",faculty:"Ekonomika dan Bisnis",semester:"3",skills:"Finance, Excel, Accounting",phone:"628123456789"},
+ {name:"Dina Maharani",major:"Teknik Industri",faculty:"Teknik",semester:"7",skills:"Project Management, Data Analysis",phone:"628123456789"}
+];
+
+let students=JSON.parse(localStorage.getItem("tm_students")||"null")||demoStudents;
+let projects=JSON.parse(localStorage.getItem("tm_projects")||"[]");
+
+function renderStudents(data){
+ const area=document.getElementById("studentResults");
+ if(!data.length){area.innerHTML='<div class="empty">Tidak ada partner yang cocok. Coba ubah kata kunci atau filter.</div>';return;}
+ area.innerHTML=data.map(s=>`
+ <div class="profile">
+  <div class="avatar">${s.name.charAt(0).toUpperCase()}</div>
+  <h3>${s.name}</h3>
+  <p>${s.major} • ${s.faculty}</p>
+  <p>Semester ${s.semester}</p>
+  <div>${s.skills.split(",").map(x=>`<span class="tag">${x.trim()}</span>`).join("")}</div>
+  <a class="contact" href="https://wa.me/${s.phone}" target="_blank">Hubungi WhatsApp</a>
+ </div>`).join("");
+}
+
+function searchStudents(){
+ const keyword=document.getElementById("keyword").value.toLowerCase();
+ const faculty=document.getElementById("faculty").value;
+ const semester=document.getElementById("semester").value;
+ const filtered=students.filter(s=>
+  (s.name+" "+s.major+" "+s.skills).toLowerCase().includes(keyword)&&
+  (!faculty||s.faculty===faculty)&&
+  (!semester||s.semester===semester)
+ );
+ renderStudents(filtered);
+}
+
+function resetSearch(){
+ document.getElementById("keyword").value="";
+ document.getElementById("faculty").value="";
+ document.getElementById("semester").value="";
+ renderStudents(students);
+}
+
+
+async function registerStudent(){
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert("Silakan login terlebih dahulu!");
+    return;
+  }
+
+  const s = {
+    full_name: document.getElementById("studentName").value.trim(),
+    study_program: document.getElementById("major").value.trim(),
+    faculty: document.getElementById("studentFaculty").value,
+    semester: Number(document.getElementById("studentSemester").value),
+    skills: document.getElementById("skills").value
+      .split(",").map(x => x.trim()).filter(Boolean),
+    interests: [],
+    bio: "",
+    id: user.id
+  };
+
+  if (!s.full_name || !s.study_program || !s.faculty ||
+      !s.semester || !s.skills.length) {
+    alert("Lengkapi semua data terlebih dahulu.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .upsert(s, { onConflict: "id" });
+
+  if (error) {
+    alert("Gagal menyimpan profil: " + error.message);
+    return;
+  }
+
+  document.getElementById("registerMessage").textContent =
+    "Profil berhasil disimpan ke database!";
+  document.getElementById("registerMessage").style.color = "green";
+}
+
+
+
+function renderProjects(){
+ const area=document.getElementById("projectList");
+ if(!projects.length){
+  area.innerHTML='<div class="empty">Belum ada proyek. Jadilah yang pertama membuat pengumuman!</div>';return;
+ }
+ area.innerHTML=projects.map(p=>`
+ <div class="project">
+  <h3>${p.name}</h3>
+  <p>${p.desc}</p>
+  <a class="contact" href="https://wa.me/${p.phone}" target="_blank">Tertarik? Hubungi Pembuat</a>
+ </div>`).join("");
+}
+
+function addProject(){
+ const name=document.getElementById("projectName").value.trim();
+ const desc=document.getElementById("projectDesc").value.trim();
+ const phone=document.getElementById("projectPhone").value.trim();
+ if(!name||!desc||!phone){alert("Lengkapi semua informasi proyek.");return;}
+ if(!/^62\d{8,13}$/.test(phone)){alert("Gunakan format WhatsApp diawali 62.");return;}
+ projects.unshift({name,desc,phone});
+ localStorage.setItem("tm_projects",JSON.stringify(projects));
+ document.getElementById("projectName").value="";
+ document.getElementById("projectDesc").value="";
+ document.getElementById("projectPhone").value="";
+ renderProjects();
+ alert("Proyek berhasil dipublikasikan!");
+}
+
+renderStudents(students);
+renderProjects();
+</script>
+</body>
+</html>
